@@ -1,0 +1,2492 @@
+<Window x:Class="H08Multispectral.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:H08Multispectral"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Multispectral Imaging Control"
+        Width="1440"
+        Height="850"
+        MinWidth="0"
+        MinHeight="0"
+        FontFamily="Segoe UI Variable Text, Segoe UI"
+        Background="{DynamicResource AppBackgroundBrush}"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        ResizeMode="CanResize"
+        PreviewKeyDown="Window_PreviewKeyDown"
+        SizeChanged="Window_SizeChanged"
+        Loaded="Window_Loaded"
+        Closing="Window_Closing">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+    <Window.Resources>
+        <SolidColorBrush x:Key="LogoBrush" Color="#0F4C6E" />
+
+        <Style x:Key="CardStyle" TargetType="{x:Type Border}">
+            <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushDark}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="14" />
+        </Style>
+
+        <Style x:Key="CardBorder" TargetType="{x:Type Border}" BasedOn="{StaticResource CardStyle}" />
+
+        <Style x:Key="SectionTitle" TargetType="{x:Type TextBlock}">
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+
+        <Style x:Key="SmallButton" TargetType="{x:Type Button}" BasedOn="{StaticResource SmallButtonStyle}">
+            <Setter Property="Height" Value="44" />
+            <Setter Property="MinHeight" Value="44" />
+            <Setter Property="MinWidth" Value="56" />
+            <Setter Property="Padding" Value="10,4" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+
+        <Style x:Key="CompactIconButton" TargetType="{x:Type Button}" BasedOn="{StaticResource SmallButton}">
+            <Setter Property="Width" Value="44" />
+            <Setter Property="Height" Value="44" />
+            <Setter Property="MinWidth" Value="44" />
+            <Setter Property="MinHeight" Value="44" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+
+        <Style x:Key="PrimaryButtonStyle" TargetType="{x:Type ToggleButton}" BasedOn="{StaticResource BaseToggleButtonStyle}">
+            <Setter Property="Height" Value="34" />
+            <Setter Property="Padding" Value="12,4" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+
+        <Style x:Key="BadgeStyle" TargetType="{x:Type Border}">
+            <Setter Property="Background" Value="{DynamicResource BadgeSurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="10,4" />
+            <Setter Property="Margin" Value="5,0,0,0" />
+        </Style>
+
+        <Style x:Key="Badge" TargetType="{x:Type Border}" BasedOn="{StaticResource BadgeStyle}" />
+
+        <Style x:Key="FieldLabel" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource MutedTextStyle}">
+            <Setter Property="Margin" Value="0,0,0,4" />
+        </Style>
+
+        <Style x:Key="TabButtonStyle" TargetType="{x:Type ToggleButton}" BasedOn="{StaticResource BaseToggleButtonStyle}">
+            <Setter Property="Height" Value="44" />
+            <Setter Property="MinWidth" Value="118" />
+            <Setter Property="Margin" Value="2,0" />
+            <Setter Property="Padding" Value="14,4" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Style.Triggers>
+                <Trigger Property="IsChecked" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource SelectedLightBrush}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource SelectedLightBrush}" />
+                    <Setter Property="Foreground" Value="White" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="SidebarPillStyle" TargetType="{x:Type Border}">
+            <Setter Property="Background" Value="{DynamicResource BadgeSurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="10,7" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+
+        <Style x:Key="SubSectionTitle" TargetType="{x:Type TextBlock}">
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+    </Window.Resources>
+
+    <Grid Background="{DynamicResource AppBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="0" />
+            <RowDefinition Height="56" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="30" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0"
+                Visibility="Collapsed"
+                Background="#FFFFFF"
+                BorderBrush="{StaticResource BorderBrushDark}"
+                BorderThickness="0,0,0,1">
+            <Grid Margin="14,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal"
+                            VerticalAlignment="Center">
+                    <Border Width="32"
+                            Height="32"
+                            CornerRadius="5"
+                            Background="{StaticResource LogoBrush}"
+                            Margin="0,0,10,0">
+                        <TextBlock Text="MS"
+                                   Foreground="White"
+                                   FontSize="12"
+                                   FontWeight="Bold"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Multispectral Imaging Control"
+                                   Foreground="{StaticResource PrimaryTextBrush}"
+                                   FontSize="18"
+                                   FontWeight="SemiBold" />
+                        <TextBlock Text="Sony FCB-ER8530 | Light &amp; Filter Controller"
+                                   Foreground="{StaticResource MutedTextBrush}"
+                                   FontSize="11"
+                                   Margin="0,0,0,0" />
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center">
+                    <Border x:Name="SerialTopBadge" Style="{StaticResource Badge}">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse x:Name="SerialTopDot"
+                                     Width="7"
+                                     Height="7"
+                                     Fill="{StaticResource ErrorBrush}"
+                                     VerticalAlignment="Center"
+                                     Margin="0,0,7,0" />
+                            <TextBlock Text="Serial:" Style="{StaticResource MutedTextStyle}" />
+                            <TextBlock x:Name="SerialTopText"
+                                       Text="Disconnected"
+                                       Style="{StaticResource StatusValueTextStyle}"
+                                       FontSize="12"
+                                       Margin="5,0,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border x:Name="CameraTopBadge" Style="{StaticResource Badge}">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse x:Name="CameraTopDot"
+                                     Width="7"
+                                     Height="7"
+                                     Fill="{StaticResource BorderBrushDark}"
+                                     VerticalAlignment="Center"
+                                     Margin="0,0,7,0" />
+                            <TextBlock Text="Camera:" Style="{StaticResource MutedTextStyle}" />
+                            <TextBlock x:Name="CameraTopText"
+                                       Text="Disconnected"
+                                       Style="{StaticResource StatusValueTextStyle}"
+                                       FontSize="12"
+                                       Margin="5,0,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border x:Name="CurrentLightTopBadge" Style="{StaticResource Badge}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Current Light:" Style="{StaticResource MutedTextStyle}" />
+                            <TextBlock x:Name="CurrentLightTopText"
+                                       Text="None"
+                                       Style="{StaticResource StatusValueTextStyle}"
+                                       FontSize="12"
+                                       Margin="5,0,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border x:Name="UserTopBadge" Style="{StaticResource Badge}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="User:" Style="{StaticResource MutedTextStyle}" />
+                            <TextBlock x:Name="LoggedInUserText"
+                                       Text="admin"
+                                       Style="{StaticResource StatusValueTextStyle}"
+                                       FontSize="12"
+                                       Margin="5,0,0,0" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="1"
+                MouseLeftButtonDown="NavigationBar_MouseLeftButtonDown"
+                Background="{DynamicResource AppBackgroundBrush}"
+                BorderBrush="{DynamicResource DividerBrush}"
+                BorderThickness="0,0,0,1">
+            <Border HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Background="{DynamicResource NavTrayBrush}"
+                    BorderBrush="{DynamicResource BorderBrushDark}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="3">
+                <StackPanel Orientation="Horizontal">
+                <ToggleButton x:Name="HomeTabButton"
+                              Content="Home"
+                              Tag="Home"
+                              IsChecked="True"
+                              Style="{StaticResource TabButtonStyle}"
+                              Click="TabButton_Click" />
+                <ToggleButton x:Name="CameraSettingsTabButton"
+                              Content="Camera Settings"
+                              Tag="CameraSettings"
+                              Style="{StaticResource TabButtonStyle}"
+                              Click="TabButton_Click" />
+                <ToggleButton x:Name="ReviewTabButton" Content="Ảnh chụp" Tag="Review" MinWidth="100" Style="{StaticResource TabButtonStyle}" Click="TabButton_Click" />
+                <ToggleButton x:Name="ImageStorageTabButton"
+                              Content="Image Editor / Storage"
+                              Tag="ImageStorage"
+                              MinWidth="166"
+                              Style="{StaticResource TabButtonStyle}"
+                              Click="TabButton_Click" />
+                <ToggleButton x:Name="GuideTabButton"
+                              Content="Hướng dẫn"
+                              Tag="Guide"
+                              MinWidth="112"
+                              Style="{StaticResource TabButtonStyle}"
+                              Click="TabButton_Click" />
+                </StackPanel>
+            </Border>
+        </Border>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="8,0,0,0">
+            <Button x:Name="SwitchLanguageButton" Content="English" Width="82" Height="44" Style="{StaticResource SmallButton}" Click="SwitchLanguageButton_Click" AutomationProperties.Name="Change language / Đổi ngôn ngữ" Margin="0,0,6,0" />
+            <Button x:Name="SwitchThemeButton" Content="🌙 Tối" MinWidth="74" Height="44" Style="{StaticResource SmallButton}" Click="SwitchThemeButton_Click" ToolTip="Chuyển giao diện Sáng / Tối (phòng lab)" AutomationProperties.Name="Toggle Light or Dark Theme" />
+        </StackPanel>
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0">
+            <Button x:Name="ShortcutHelpButton" Content="?" Width="36" MinWidth="36" Style="{StaticResource SmallButton}" Click="ShortcutHelpButton_Click" ToolTip="Phím tắt vận hành nhanh (F1)" AutomationProperties.Name="Keyboard shortcuts help" Margin="0,0,6,0" />
+            <Button x:Name="MinimizeAppButton" Content="—" Width="36" MinWidth="36" Style="{StaticResource SmallButton}" Click="MinimizeWindowButton_Click" ToolTip="Thu nhỏ cửa sổ" AutomationProperties.Name="Minimize window" Margin="0,0,6,0" />
+            <Button Content="×" Width="36" MinWidth="36" Style="{StaticResource SmallButton}" Click="CloseWindowButton_Click" ToolTip="Đóng ứng dụng" AutomationProperties.Name="Close application" />
+        </StackPanel>
+
+        <Grid x:Name="HomeTabContent"
+              Grid.Row="2"
+              Margin="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="RecentCapturesColumn" Width="220" />
+                <ColumnDefinition x:Name="PreviewColumn" Width="*" />
+                <ColumnDefinition x:Name="LightControlsColumn" Width="310" />
+            </Grid.ColumnDefinitions>
+
+            <Border x:Name="RecentCapturesPanel" Grid.Column="0"
+                    Style="{StaticResource CardBorder}"
+                    Margin="0,0,12,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Margin="0,0,0,12">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock x:Name="RecentCapturesTitleText" Text="Recent Captures"
+                                       Style="{StaticResource SectionTitle}"
+                                       Margin="0,0,0,2" />
+                            <TextBlock x:Name="RecentCapturesSubtitleText" Text="Last 10 images"
+                                       Foreground="{StaticResource MutedTextBrush}"
+                                       FontSize="12" />
+                        </StackPanel>
+                        <UniformGrid Grid.Row="1"
+                                     Columns="2"
+                                     Margin="0,8,0,0">
+                            <Button x:Name="RefreshRecentCapturesButton" Content="Refresh"
+                                     ToolTip="Refresh recent captures"
+                                     AutomationProperties.Name="Refresh recent captures"
+                                     Style="{StaticResource SmallButton}"
+                                     Click="RefreshRecentCapturesButton_Click"
+                                     Padding="10,4"
+                                     Height="34"
+                                     Margin="0,0,4,0" />
+                            <Button x:Name="OpenCaptureFolderHomeButton" Content="Folder"
+                                     ToolTip="Open capture folder"
+                                     AutomationProperties.Name="Open capture folder"
+                                     Style="{StaticResource SmallButton}"
+                                     Click="OpenCaptureFolderFromHomeButton_Click"
+                                     Padding="10,4"
+                                     Height="34"
+                                     Margin="4,0,0,0" />
+                        </UniformGrid>
+                    </Grid>
+
+                    <Grid Grid.Row="1">
+                        <TextBlock x:Name="NoCapturesText"
+                                   Text="No captures yet"
+                                   Foreground="{StaticResource MutedTextBrush}"
+                                   FontSize="13"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+
+                        <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled">
+                            <ItemsControl x:Name="RecentCapturesList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="#FFFFFF"
+                                                BorderBrush="{StaticResource BorderBrushDark}"
+                                                BorderThickness="1"
+                                                CornerRadius="5"
+                                                 Padding="8"
+                                                 Margin="0,0,4,12"
+                                                 Cursor="Hand"
+                                                 Focusable="True"
+                                                 FocusVisualStyle="{StaticResource KeyboardFocusVisualStyle}"
+                                                 AutomationProperties.Name="{Binding FileName}"
+                                                 AutomationProperties.HelpText="Open capture in the image editor"
+                                                 MouseLeftButtonUp="RecentCaptureCard_MouseLeftButtonUp"
+                                                 KeyDown="RecentCaptureCard_KeyDown"
+                                                ToolTip="{Binding FileName}"
+                                                ClipToBounds="True">
+                                            <StackPanel>
+                                                <Border Height="118"
+                                                        Background="#F8FAFC"
+                                                        BorderBrush="{StaticResource DividerBrush}"
+                                                        BorderThickness="1"
+                                                        CornerRadius="4"
+                                                        ClipToBounds="True">
+                                                    <Image Source="{Binding Thumbnail}"
+                                                           Stretch="UniformToFill" />
+                                                </Border>
+                                                <Grid Margin="0,8,0,0">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding FileName}"
+                                                               Foreground="{StaticResource PrimaryTextBrush}"
+                                                               FontWeight="SemiBold"
+                                                               FontSize="12"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <Border Grid.Column="1"
+                                                            Background="#EEF2FF"
+                                                            BorderBrush="#C7D2FE"
+                                                            BorderThickness="1"
+                                                            CornerRadius="4"
+                                                            Padding="6,1"
+                                                            Margin="6,0,0,0">
+                                                        <TextBlock Text="{Binding LightId}"
+                                                                   Foreground="{StaticResource SelectedLightBrush}"
+                                                                   FontSize="10"
+                                                                   FontWeight="SemiBold" />
+                                                    </Border>
+                                                </Grid>
+                                                <TextBlock Text="{Binding CapturedAt}"
+                                                           Foreground="{StaticResource MutedTextBrush}"
+                                                           FontSize="11"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           Margin="0,2,0,0" />
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <Border x:Name="LiveCameraPanel" Grid.Column="1"
+                    Style="{StaticResource CardBorder}"
+                    Margin="0,0,12,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Grid Margin="0,0,0,8">
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <StackPanel><TextBlock x:Name="LiveCameraTitleText" Text="Camera trực tiếp" Style="{StaticResource SectionTitle}" Margin="0,0,0,2"/><TextBlock x:Name="LiveCameraSubtitleText" Visibility="Collapsed"/></StackPanel>
+                        <TextBlock x:Name="OperatorReadinessText" Grid.Column="1" Text="Đang chuẩn bị" Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" Margin="8,0,0,0" AutomationProperties.LiveSetting="Polite"/>
+                        <Grid Grid.Row="1" Grid.ColumnSpan="2" Margin="0,8,0,0">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="Cấu hình" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <ComboBox x:Name="QuickProfileComboBox" Grid.Column="1" MinHeight="44" SelectionChanged="QuickProfileComboBox_SelectionChanged" AutomationProperties.Name="Cấu hình chụp nhanh"/>
+                            <Button x:Name="ApplyQuickProfileButton" Grid.Column="2" Content="Áp dụng" MinHeight="44" Padding="12,4" Margin="8,0,0,0" Click="ApplyQuickProfileButton_Click"/>
+                        </Grid>
+                        <Grid Grid.Row="2" Grid.ColumnSpan="2" Margin="0,8,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="SampleIdLabel" Text="Mã mẫu" VerticalAlignment="Center" Margin="0,0,8,0" Style="{StaticResource MutedTextStyle}" />
+                            <TextBox x:Name="SampleIdTextBox" Grid.Column="1" MinHeight="36" ToolTip="Nhập mã mẫu để tự động phân ảnh vào thư mục riêng" AutomationProperties.Name="Mã mẫu chụp" />
+                            <ToggleButton x:Name="GridOverlayToggle" Grid.Column="2" Content="⊞ Lưới" MinHeight="36" Padding="10,4" Margin="8,0,0,0" ToolTip="Bật / tắt lưới căn chỉnh 3×3 và tâm chữ thập (phím G)" Checked="GridOverlayToggle_Changed" Unchecked="GridOverlayToggle_Changed" />
+                            <Button x:Name="SequenceCaptureButton" Grid.Column="3" Content="⚡ Chụp chuỗi" Style="{StaticResource PrimaryActionButtonStyle}" MinHeight="36" Height="36" Padding="12,4" Margin="6,0,0,0" ToolTip="Tự động lần lượt bật các bước sóng chính (Trắng → UV 365 → IR 870) và chụp ảnh" Click="SequenceCaptureButton_Click" />
+                        </Grid>
+                    </Grid>
+                <Grid Grid.Row="1">
+                    <Grid.RowDefinitions>
+                        <RowDefinition x:Name="VideoConnectionRow" Height="0" />
+                        <RowDefinition x:Name="VideoDeviceSettingsRow" Height="0" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <DockPanel x:Name="HomeCameraConnectionPanel" Visibility="Collapsed" Margin="0,0,0,8" LastChildFill="True">
+                        <Button x:Name="OpenCameraConnectionButton" DockPanel.Dock="Right" Content="Kết nối camera VISCA" Style="{StaticResource SmallButton}" Click="OpenCameraConnectionButton_Click" Margin="8,0,0,0" />
+                        <TextBlock x:Name="HomeCameraConnectionText" Text="Chưa kết nối điều khiển camera" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                    </DockPanel>
+                    <Grid x:Name="VideoDeviceSettings" Visibility="Collapsed" Grid.Row="1" Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,8,0">
+                            <TextBlock x:Name="VideoSourceLabel" Text="Nguồn hình HDMI–USB / webcam" Style="{StaticResource MutedTextStyle}" Margin="0,0,0,4" />
+                            <ComboBox x:Name="VideoDeviceComboBox" DisplayMemberPath="Name" MinWidth="100" AutomationProperties.Name="Video capture device" />
+                        </StackPanel>
+                        <Button x:Name="RefreshVideoButton" Grid.Column="1" Content="Làm mới" Style="{StaticResource SmallButton}" Click="RefreshVideoButton_Click" VerticalAlignment="Bottom" Margin="0,0,6,0" />
+                        <Button x:Name="ToggleVideoButton" Grid.Column="2" Content="Mở video" Style="{StaticResource SmallButton}" Click="ToggleVideoButton_Click" VerticalAlignment="Bottom" />
+                    </Grid>
+                    <TextBlock x:Name="VideoStatusText" Grid.Row="2" Text="Chọn thiết bị capture HDMI–USB rồi nhấn Mở video." TextWrapping="Wrap" Style="{StaticResource MutedTextStyle}" Margin="0,0,0,8" AutomationProperties.LiveSetting="Polite" />
+                <Border Grid.Row="3"
+                        Background="#0F172A"
+                        BorderBrush="#1E293B"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        ClipToBounds="True">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <Rectangle Grid.Row="0" Fill="#0F172A" />
+
+                        <Image x:Name="LiveVideoImage" Grid.Row="0" Stretch="Uniform" RenderOptions.BitmapScalingMode="LowQuality" AutomationProperties.Name="Live camera video" />
+                        <Grid x:Name="LiveVideoGridOverlay" Grid.Row="0" Visibility="Collapsed" IsHitTestVisible="False">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.RowSpan="3" Grid.Column="1" BorderBrush="#6638BDF8" BorderThickness="1,0,1,0" />
+                            <Border Grid.ColumnSpan="3" Grid.Row="1" BorderBrush="#6638BDF8" BorderThickness="0,1,0,1" />
+                            <Grid Grid.RowSpan="3" Grid.ColumnSpan="3" HorizontalAlignment="Center" VerticalAlignment="Center" Width="28" Height="28">
+                                <Rectangle Width="28" Height="1.5" Fill="#CC38BDF8" VerticalAlignment="Center" />
+                                <Rectangle Width="1.5" Height="28" Fill="#CC38BDF8" HorizontalAlignment="Center" />
+                                <Ellipse Width="10" Height="10" Stroke="#CC38BDF8" StrokeThickness="1.5" />
+                            </Grid>
+                        </Grid>
+                        <Rectangle x:Name="CaptureFlashOverlay" Grid.Row="0" Fill="White" Opacity="0" IsHitTestVisible="False" />
+                        <Button x:Name="LastCaptureButton" Grid.Row="0" Visibility="Collapsed" MinHeight="52" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="10" Padding="6" Background="#E6111827" BorderBrush="#64748B" Click="ReviewLatestButton_Click" AutomationProperties.Name="Xem ảnh vừa lưu">
+                            <StackPanel Orientation="Horizontal"><Image x:Name="LastCaptureImage" Width="64" Height="40" Stretch="Uniform"/><TextBlock Text="Đã lưu ảnh&#x0a;Chạm để xem" Foreground="White" VerticalAlignment="Center" Margin="8,0,4,0"/></StackPanel>
+                        </Button>
+
+                        <StackPanel x:Name="VideoPlaceholder" Grid.Row="0"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center">
+                            <TextBlock x:Name="VideoPlaceholderTitle" Text="Đang chuẩn bị hình ảnh"
+                                       Foreground="#6B7280"
+                                       FontSize="28"
+                                       FontWeight="SemiBold"
+                                       HorizontalAlignment="Center" />
+                            <TextBlock x:Name="VideoPlaceholderText" Text="Chọn nguồn video HDMI–USB ở phía trên"
+                                       Foreground="#94A3B8"
+                                       FontSize="13"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,5,0,0" />
+                            <TextBlock x:Name="VideoPlaceholderHint" Text=""
+                                       Foreground="#64748B"
+                                       FontSize="11"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,3,0,0" />
+                        </StackPanel>
+
+                        <Border x:Name="CameraOverlayBadge" Visibility="Collapsed" Grid.Row="0"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Top"
+                                Background="#CC111827"
+                                BorderBrush="#334155"
+                                BorderThickness="1"
+                                CornerRadius="4"
+                                Padding="8,4"
+                                Margin="10">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="7"
+                                         Height="7"
+                                         Fill="{StaticResource BorderBrushDark}"
+                                         VerticalAlignment="Center"
+                                         Margin="0,0,7,0" />
+                                <TextBlock x:Name="CameraOverlayText"
+                                           Text="Camera disconnected"
+                                           Foreground="#F8FAFC"
+                                           FontSize="12" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Row="1"
+                                HorizontalAlignment="Stretch"
+                                Background="#111827"
+                                BorderBrush="#334155"
+                                BorderThickness="0,1,0,0"
+                                CornerRadius="0"
+                                Padding="8"
+                                Margin="0">
+                            <StackPanel>
+                                <UniformGrid x:Name="CameraToolbar" Columns="4" Rows="1" Margin="0,0,0,8">
+                                    <Button x:Name="CaptureVideoButton" Content="CAP"
+                                            ToolTip="Chụp khung hình đang xem"
+                                            AutomationProperties.HelpText="Capture the current video frame"
+                                            IsEnabled="False"
+                                            Tag="CAP"
+                                            Background="{StaticResource SelectedLightBrush}"
+                                            BorderBrush="{StaticResource SelectedLightBrush}"
+                                            Foreground="White"
+                                            Style="{StaticResource ToolbarButtonStyle}"
+                                            Click="CameraCommandButton_Click"
+                                            />
+                                    <Button Content="REC"
+                                            ToolTip="Chưa hỗ trợ ghi video"
+                                            AutomationProperties.HelpText="Video recording is not yet supported"
+                                            IsEnabled="False"
+                                            Tag="REC"
+                                            BorderBrush="{StaticResource ErrorBrush}"
+                                            Foreground="{StaticResource ErrorBrush}"
+                                            Style="{StaticResource ToolbarButtonStyle}"
+                                            Click="CameraCommandButton_Click"
+                                            />
+                                    <Button Content="AF"
+                                            ToolTip="Auto Focus"
+                                            Tag="AF"
+                                            Style="{StaticResource ToolbarButtonStyle}"
+                                            Click="CameraCommandButton_Click"
+                                            />
+                                    <Button Content="MF"
+                                            ToolTip="Manual Focus"
+                                            Tag="MF"
+                                            Style="{StaticResource ToolbarButtonStyle}"
+                                            Click="CameraCommandButton_Click"
+                                            />
+                                    <Button Content="F-"
+                                            ToolTip="Focus Near"
+                                            Tag="FNEAR"
+                                            Style="{StaticResource ToolbarButtonStyle}"
+                                            PreviewMouseDown="CameraFocusButton_PreviewMouseDown"
+                                            PreviewMouseUp="CameraFocusButton_PreviewMouseUp"
+                                            Click="CameraCommandButton_Click"
+                                            />
+                                    <Button Content="F+"
+                                            ToolTip="Focus Far"
+                                            Tag="FFAR"
+                                            Style="{StaticResource ToolbarButtonStyle}"
+                                            PreviewMouseDown="CameraFocusButton_PreviewMouseDown"
+                                            PreviewMouseUp="CameraFocusButton_PreviewMouseUp"
+                                            Click="CameraCommandButton_Click"
+                                            />
+                                    <Button Content="FRZ"
+                                            ToolTip="Freeze"
+                                            Tag="FRZ"
+                                            Style="{StaticResource ToolbarButtonStyle}"
+                                            Click="CameraCommandButton_Click"
+                                            />
+                                    <Button Content="ICR"
+                                            ToolTip="IR Cut Filter"
+                                            Tag="ICR"
+                                            Style="{StaticResource ToolbarButtonStyle}"
+                                            Click="CameraCommandButton_Click"
+                                            />
+                                    <Button Content="DFG"
+                                            ToolTip="Defog"
+                                            Tag="DFG"
+                                            Style="{StaticResource ToolbarButtonStyle}"
+                                            Click="CameraCommandButton_Click"
+                                            />
+                                    <Button Content="WB"
+                                            ToolTip="White Balance Auto"
+                                            Tag="WB"
+                                            Style="{StaticResource ToolbarButtonStyle}"
+                                            Click="CameraCommandButton_Click" />
+                                    <Button x:Name="ReviewLatestButton" Content="Xem lại" Tag="REVIEW" Style="{StaticResource ToolbarButtonStyle}" Click="ReviewLatestButton_Click" ToolTip="Xem ảnh mới nhất và so sánh ảnh"/>
+                                </UniformGrid>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="52" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="54" />
+                                        <ColumnDefinition Width="52" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Text="Zoom"
+                                               Foreground="#CBD5E1"
+                                               Opacity="0.95"
+                                               FontSize="12"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,10,0" />
+                                    <Button Grid.Column="1"
+                                            Content="-"
+                                            ToolTip="Decrease Zoom"
+                                            Style="{StaticResource CompactIconButton}"
+                                            Click="ZoomMinusButton_Click"
+                                            Margin="0,0,8,0" />
+                                    <Slider x:Name="ZoomSlider"
+                                            Grid.Column="2"
+                                            Minimum="0"
+                                            Maximum="100"
+                                            Value="0"
+                                            TickFrequency="1"
+                                            IsSnapToTickEnabled="True"
+                                            Style="{StaticResource ZoomSliderStyle}"
+                                            VerticalAlignment="Center"
+                                            ValueChanged="ZoomSlider_ValueChanged" />
+                                     <TextBlock x:Name="ZoomValueText"
+                                               Grid.Column="3"
+                                               Text="0%"
+                                               Foreground="#F8FAFC"
+                                                FontWeight="SemiBold"
+                                                FontFamily="Cascadia Mono, Consolas"
+                                                Typography.NumeralAlignment="Tabular"
+                                               HorizontalAlignment="Right"
+                                               VerticalAlignment="Center"
+                                               Margin="10,0,8,0" />
+                                    <Button Grid.Column="4"
+                                            Content="+"
+                                            ToolTip="Increase Zoom"
+                                            Style="{StaticResource CompactIconButton}"
+                                            Click="ZoomPlusButton_Click"
+                                            Margin="8,0,0,0" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Border>
+                </Grid>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Column="2"><Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <ScrollViewer Grid.Row="0"
+                          PanningMode="VerticalOnly"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <StackPanel>
+                    <Border x:Name="LightConnectionCard" Visibility="Collapsed" Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="ConnectionTitleText" Text="Light Controller"
+                                           Style="{StaticResource SectionTitle}"
+                                           Margin="0" />
+                                <Border Grid.Column="1"
+                                        Background="#F9FAFB"
+                                        BorderBrush="{StaticResource BorderBrushDark}"
+                                        BorderThickness="1"
+                                        CornerRadius="4"
+                                        Padding="8,3">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse x:Name="SerialPanelDot"
+                                                 Width="7"
+                                                 Height="7"
+                                                 Fill="{StaticResource ErrorBrush}"
+                                                 VerticalAlignment="Center"
+                                                 Margin="0,0,6,0" />
+                                        <TextBlock x:Name="SerialPanelText"
+                                                   Text="Disconnected"
+                                                   Foreground="{StaticResource MutedTextBrush}"
+                                                   FontSize="11"
+                                                   FontWeight="SemiBold" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="78" />
+                                </Grid.ColumnDefinitions>
+                                <ComboBox x:Name="PortComboBox" />
+                                <Button Grid.Column="1"
+                                        Content="Refresh"
+                                        Style="{StaticResource SmallButton}"
+                                        Click="RefreshPortsButton_Click"
+                                        Margin="8,0,0,0" />
+                            </Grid>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="102" />
+                                </Grid.ColumnDefinitions>
+                                <ComboBox x:Name="BaudRateComboBox" />
+                                <ToggleButton x:Name="ConnectButton"
+                                              Grid.Column="1"
+                                              Content="Connect"
+                                              Style="{StaticResource BaseToggleButtonStyle}"
+                                              Click="ConnectButton_Click"
+                                              Height="34"
+                                              Padding="8,3"
+                                              Margin="8,0,0,0" />
+                            </Grid>
+                            <TextBlock x:Name="LightConnectionHintText" Text="Cổng COM cho đèn / motor. Điều khiển camera dùng kết nối VISCA riêng." Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                        <StackPanel>
+                                <TextBlock x:Name="LightSourceTitleText" Text="Light Source"
+                                       Style="{StaticResource SectionTitle}"
+                                       Margin="0,0,0,8" />
+
+                            <Border Background="#F8FAFC"
+                                    BorderBrush="{StaticResource BorderBrushDark}"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="10"
+                                    Margin="0,0,0,10">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="72" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Text="Đã chọn:"
+                                               Foreground="{StaticResource MutedTextBrush}"
+                                               FontSize="12" />
+                                    <TextBlock x:Name="SelectedLightText"
+                                               Grid.Column="1"
+                                               Text="None"
+                                               Foreground="{StaticResource PrimaryTextBrush}"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis" />
+
+                                    <TextBlock Grid.Row="1"
+                                               Text="Đang bật:"
+                                               Foreground="{StaticResource MutedTextBrush}"
+                                               FontSize="12"
+                                               Margin="0,5,0,0" />
+                                    <TextBlock x:Name="ActiveLightText"
+                                               Grid.Row="1"
+                                               Grid.Column="1"
+                                               Text="None"
+                                               Foreground="{StaticResource PrimaryTextBrush}"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="0,5,0,0" />
+                                </Grid>
+                            </Border>
+
+                            <TextBlock x:Name="LightStateBanner" Text="Chưa bật đèn" TextWrapping="Wrap" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10" AutomationProperties.LiveSetting="Polite"/>
+                            <StackPanel x:Name="LightChipGrid"
+                                        Margin="0,0,0,10" />
+
+                            <TextBlock x:Name="LightHintText"
+                                       Text="Select one channel, then press ON. Selecting another active channel switches safely."
+                                       Foreground="{StaticResource MutedTextBrush}"
+                                       FontSize="12"
+                                       Margin="0,0,0,8" />
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ToggleButton x:Name="LightPowerToggle"
+                                              Grid.Column="1"
+                                              Content="ON"
+                                              Width="160"
+                                              Height="48"
+                                              Style="{StaticResource PowerToggleButtonStyle}"
+                                              Click="LightPowerToggle_Click"
+                                              Margin="0,0,8,0" />
+                                <Button Visibility="Collapsed" Grid.Column="2"
+                                        Content="ALL OFF"
+                                        AutomationProperties.Name="Turn off all light channels"
+                                        Style="{StaticResource DangerButtonStyle}"
+                                        Click="AllOffButton_Click"
+                                        Padding="10,4"
+                                        Height="34" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock x:Name="FilterMotorTitleText" Text="Filter Motor"
+                                       Style="{StaticResource SectionTitle}"
+                                       Margin="0,0,0,8" />
+
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Text="Motor:"
+                                           Foreground="{StaticResource MutedTextBrush}"
+                                           FontSize="12"
+                                           VerticalAlignment="Center" />
+                                <TextBlock x:Name="MotorStateText"
+                                           Grid.Column="1"
+                                           Text="OFF"
+                                           Foreground="{StaticResource MutedTextBrush}"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           HorizontalAlignment="Right"
+                                           VerticalAlignment="Center" />
+                            </Grid>
+
+                            <Button x:Name="MotorToggleButton"
+                                    Content="Bật motor"
+                                    Style="{StaticResource SmallButton}"
+                                    Click="MotorToggleButton_Click"
+                                    Height="48"
+                                    HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border x:Name="SystemInfoCard" Visibility="Collapsed" Style="{StaticResource CardBorder}">
+                        <StackPanel>
+                            <TextBlock x:Name="SystemInfoTitleText" Text="System Info"
+                                       Style="{StaticResource SectionTitle}" />
+
+                            <Grid Margin="0,0,0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="115" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Serial"
+                                           Foreground="{StaticResource MutedTextBrush}"
+                                           FontSize="12" />
+                                <TextBlock x:Name="SerialBottomText"
+                                           Grid.Column="1"
+                                           Text="Disconnected"
+                                           Foreground="{StaticResource PrimaryTextBrush}"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           TextTrimming="CharacterEllipsis" />
+                            </Grid>
+
+                            <Grid Margin="0,0,0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="115" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Camera"
+                                           Foreground="{StaticResource MutedTextBrush}"
+                                           FontSize="12" />
+                                <TextBlock x:Name="CameraBottomText"
+                                           Grid.Column="1"
+                                           Text="Disconnected"
+                                           Foreground="{StaticResource PrimaryTextBrush}"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           TextTrimming="CharacterEllipsis" />
+                            </Grid>
+
+                            <Grid Margin="0,0,0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="115" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Current Light"
+                                           Foreground="{StaticResource MutedTextBrush}"
+                                           FontSize="12" />
+                                <TextBlock x:Name="CurrentLightBottomText"
+                                           Grid.Column="1"
+                                           Text="None"
+                                           Foreground="{StaticResource PrimaryTextBrush}"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           TextTrimming="CharacterEllipsis" />
+                            </Grid>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="115" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Last Error"
+                                           Foreground="{StaticResource MutedTextBrush}"
+                                           FontSize="12" />
+                                <TextBlock x:Name="LastErrorText"
+                                           Grid.Column="1"
+                                           Text="None"
+                                           Foreground="{StaticResource ErrorBrush}"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           TextTrimming="CharacterEllipsis" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+                <Button x:Name="PinnedAllOffButton" Grid.Row="1" Content="Tắt tất cả đèn" MinHeight="48" Style="{StaticResource DangerButtonStyle}" Margin="0,6,0,0" Click="AllOffButton_Click" ToolTip="Tắt toàn bộ kênh đèn. Nút này luôn nằm ngoài vùng cuộn."/>
+            </Grid>
+
+        </Grid>
+
+        <Grid x:Name="ReviewTabContent" Grid.Row="2" Visibility="Collapsed"><local:ImageReviewControl x:Name="ReviewImages"/></Grid>
+
+        <ScrollViewer x:Name="CameraSettingsTabContent"
+                      Grid.Row="2"
+                      Margin="10"
+                      Visibility="Collapsed"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <Border Background="Transparent"
+                        BorderBrush="{StaticResource DividerBrush}"
+                        BorderThickness="0,0,0,1"
+                        Margin="0,0,0,8"
+                        Padding="2,0,2,8">
+                    <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock x:Name="CameraSettingsPageTitleText" Text="Camera Settings"
+                                   Foreground="{StaticResource PrimaryTextBrush}"
+                                   FontSize="18"
+                                   FontWeight="SemiBold" />
+                        <TextBlock x:Name="CameraSettingsPageSubtitleText" Text="VISCA control parameters for Sony FCB-ER8530"
+                                   Foreground="{StaticResource MutedTextBrush}"
+                                   FontSize="11"
+                                   Margin="0,0,0,0" />
+                    </StackPanel>
+                    <Button x:Name="CameraStatusRefreshButton" Grid.Column="1"
+                            Content="Refresh Camera Status"
+                            Tag="RefreshCameraStatus"
+                            Style="{StaticResource SmallButton}"
+                            Click="CameraSettingsButton_Click"
+                            VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="0" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0"
+                            Visibility="Collapsed"
+                            Style="{StaticResource CardBorder}"
+                            Padding="10"
+                            Margin="0,0,8,0"
+                            VerticalAlignment="Top">
+                        <StackPanel>
+                            <TextBlock Text="Sections"
+                                       Style="{StaticResource SubSectionTitle}" />
+                            <Border Style="{StaticResource SidebarPillStyle}" Background="#EEF2FF" BorderBrush="#C7D2FE">
+                                <TextBlock Text="Connection" Foreground="{StaticResource SelectedLightBrush}" FontWeight="SemiBold" FontSize="12" />
+                            </Border>
+                            <Border Style="{StaticResource SidebarPillStyle}">
+                                <TextBlock Text="General" Foreground="{StaticResource MutedTextBrush}" FontSize="12" />
+                            </Border>
+                            <Border Style="{StaticResource SidebarPillStyle}">
+                                <TextBlock Text="Lens" Foreground="{StaticResource MutedTextBrush}" FontSize="12" />
+                            </Border>
+                            <Border Style="{StaticResource SidebarPillStyle}">
+                                <TextBlock Text="Exposure" Foreground="{StaticResource MutedTextBrush}" FontSize="12" />
+                            </Border>
+                            <Border Style="{StaticResource SidebarPillStyle}">
+                                <TextBlock Text="Color / WB" Foreground="{StaticResource MutedTextBrush}" FontSize="12" />
+                            </Border>
+                            <Border Style="{StaticResource SidebarPillStyle}">
+                                <TextBlock Text="Processing" Foreground="{StaticResource MutedTextBrush}" FontSize="12" />
+                            </Border>
+                            <Border Style="{StaticResource SidebarPillStyle}">
+                                <TextBlock Text="IR / ICR" Foreground="{StaticResource MutedTextBrush}" FontSize="12" />
+                            </Border>
+                            <Border Style="{StaticResource SidebarPillStyle}">
+                                <TextBlock Text="Presets" Foreground="{StaticResource MutedTextBrush}" FontSize="12" />
+                            </Border>
+                            <Border Style="{StaticResource SidebarPillStyle}" Margin="0">
+                                <TextBlock Text="VISCA" Foreground="{StaticResource MutedTextBrush}" FontSize="12" />
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <Grid x:Name="CameraSettingsGrid" Grid.Column="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition x:Name="CameraGeneralRow" Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                <Border x:Name="CameraConnectionCard" Visibility="Collapsed" Grid.Row="0" Grid.Column="0" Style="{StaticResource CardBorder}" Margin="0,0,8,8">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Camera Connection" Style="{StaticResource SectionTitle}" Margin="0" />
+                            <Border Grid.Column="1"
+                                    Background="#F9FAFB"
+                                    BorderBrush="{StaticResource BorderBrushDark}"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="8,3">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse x:Name="CameraViscaPanelDot"
+                                             Width="7"
+                                             Height="7"
+                                             Fill="{StaticResource ErrorBrush}"
+                                             VerticalAlignment="Center"
+                                             Margin="0,0,6,0" />
+                                    <TextBlock x:Name="CameraViscaPanelText"
+                                               Text="Disconnected"
+                                               Foreground="{StaticResource MutedTextBrush}"
+                                               FontSize="11"
+                                               FontWeight="SemiBold" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="78" />
+                            </Grid.ColumnDefinitions>
+                            <ComboBox x:Name="CameraPortComboBox" />
+                            <Button Grid.Column="1"
+                                    Content="Refresh"
+                                    Style="{StaticResource SmallButton}"
+                                    Click="RefreshCameraPortsButton_Click"
+                                    Margin="8,0,0,0" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ComboBox x:Name="CameraBaudRateComboBox" />
+                            <Button Grid.Column="1"
+                                    Content="Connect"
+                                    Style="{StaticResource SmallButton}"
+                                    Click="ConnectCameraViscaButton_Click"
+                                    Margin="8,0,0,0" />
+                            <Button Grid.Column="2"
+                                    Content="Disconnect"
+                                    Style="{StaticResource SmallButton}"
+                                    Click="DisconnectCameraViscaButton_Click"
+                                    Margin="8,0,0,0" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="104" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Last Command" Style="{StaticResource MutedTextStyle}" />
+                            <TextBlock x:Name="LastCameraCommandText"
+                                       Grid.Column="1"
+                                       Text="None"
+                                       Foreground="{StaticResource PrimaryTextBrush}"
+                                       FontSize="12"
+                                       TextTrimming="CharacterEllipsis" />
+                        </Grid>
+                        <Grid Margin="0,0,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="104" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Response" Style="{StaticResource MutedTextStyle}" />
+                            <TextBlock x:Name="LastCameraResponseText"
+                                       Grid.Column="1"
+                                       Text="None"
+                                       Foreground="{StaticResource PrimaryTextBrush}"
+                                       FontSize="12"
+                                       TextTrimming="CharacterEllipsis" />
+                        </Grid>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="104" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Error" Style="{StaticResource MutedTextStyle}" />
+                            <TextBlock x:Name="CameraViscaErrorText"
+                                       Grid.Column="1"
+                                       Text="None"
+                                       Foreground="{StaticResource ErrorBrush}"
+                                       FontSize="12"
+                                       TextTrimming="CharacterEllipsis" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border x:Name="CameraGeneralCard" Visibility="Collapsed" Grid.Row="0" Grid.Column="1" Style="{StaticResource CardBorder}" Margin="0,0,8,8">
+                    <StackPanel>
+                        <TextBlock Text="Connection &amp; General" Style="{StaticResource SectionTitle}" />
+                        <WrapPanel>
+                            <Button Content="Camera Connect" Tag="ConnectCamera" Style="{StaticResource SmallButton}" Click="CameraSettingsButton_Click" Margin="0,0,6,6" />
+                            <Button Content="Disconnect" Tag="DisconnectCamera" Style="{StaticResource SmallButton}" Click="CameraSettingsButton_Click" Margin="0,0,6,6" />
+                            <Button Content="Power ON" Tag="PowerOn" Style="{StaticResource SmallButton}" Click="CameraSettingsButton_Click" Margin="0,0,6,6" />
+                            <Button Content="Power OFF" Tag="PowerOff" Style="{StaticResource SmallButton}" Click="CameraSettingsButton_Click" Margin="0,0,6,6" />
+                            <Button Content="I/F Clear" Tag="InterfaceClear" Style="{StaticResource SmallButton}" Click="CameraSettingsButton_Click" Margin="0,0,6,6" />
+                            <Button Content="Address Set" Tag="AddressSet" Style="{StaticResource SmallButton}" Click="CameraSettingsButton_Click" Margin="0,0,6,6" />
+                            <Button Content="Lens Init" Tag="LensInitialize" Style="{StaticResource SmallButton}" Click="CameraSettingsButton_Click" Margin="0,0,6,6" />
+                            <Button Content="Camera Reset" Tag="CameraReset" Style="{StaticResource SmallButton}" Click="CameraSettingsButton_Click" Margin="0,0,6,6" />
+                            <Button Content="Read Temp" Tag="ReadTemperature" Style="{StaticResource SmallButton}" Click="CameraSettingsButton_Click" Margin="0,0,6,6" />
+                            <Button Content="Refresh Status" Tag="RefreshCameraStatus" Style="{StaticResource SmallButton}" Click="CameraSettingsButton_Click" Margin="0,0,6,6" />
+                        </WrapPanel>
+                        <Grid Margin="0,4,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="92" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="74" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Camera ID" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <TextBox x:Name="CameraIdTextBox" Grid.Column="1" Text="1" Margin="0,0,8,0" />
+                            <Button Grid.Column="2" Content="Set" Tag="SetCameraId" Style="{StaticResource SmallButton}" Click="CameraSettingsButton_Click" />
+                        </Grid>
+                        <WrapPanel>
+                            <CheckBox Content="Mute" Tag="Mute" Click="CameraToggle_Click" Margin="0,0,14,6" />
+                            <CheckBox Content="APR" Tag="APR" Click="CameraToggle_Click" Margin="0,0,14,6" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border x:Name="ZoomSettingsCard" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Style="{StaticResource CardBorder}" Margin="0,0,0,8">
+                    <StackPanel>
+                        <TextBlock Text="Zoom" Style="{StaticResource SectionTitle}" />
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="80" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="48" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Position" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <Slider x:Name="SettingsZoomSlider" Grid.Column="1" Minimum="0" Maximum="100" Value="0" Tag="ZoomPosition" ValueChanged="CameraSettingSlider_ValueChanged" />
+                            <TextBlock x:Name="SettingsZoomText" Grid.Column="2" Text="0%" Style="{StaticResource TechnicalValueTextStyle}" HorizontalAlignment="Right" />
+                        </Grid>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Digital Mode" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <ComboBox Grid.Column="1" Tag="DigitalZoomMode" SelectionChanged="CameraComboBox_SelectionChanged" SelectedIndex="0">
+                                <ComboBoxItem Content="Off" />
+                                <ComboBoxItem Content="Combined" />
+                                <ComboBoxItem Content="Separate" />
+                            </ComboBox>
+                        </Grid>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="80" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="40" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Speed" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <Slider x:Name="ZoomSpeedSlider" Grid.Column="1" Minimum="1" Maximum="8" Value="4" Tag="ZoomSpeed" ValueChanged="CameraSettingSlider_ValueChanged" />
+                            <TextBlock x:Name="ZoomSpeedText" Grid.Column="2" Text="4" Style="{StaticResource TechnicalValueTextStyle}" HorizontalAlignment="Right" />
+                        </Grid>
+                        <WrapPanel>
+                            <CheckBox Content="Digital Zoom" Tag="DigitalZoom" Click="CameraToggle_Click" Margin="0,0,14,6" />
+                            <CheckBox Content="Super Res" Tag="SuperResolutionZoom" Click="CameraToggle_Click" Margin="0,0,14,6" />
+                            <CheckBox Content="StableZoom" Tag="StableZoom" Click="CameraToggle_Click" Margin="0,0,14,6" />
+                            <Button Content="Zoom Stop" Tag="ZoomStop" Style="{StaticResource SmallButton}" Click="CameraSettingsButton_Click" Margin="0,0,6,6" />
+                            <Button Content="Read Position" Tag="ReadZoomPosition" Style="{StaticResource SmallButton}" Click="CameraSettingsButton_Click" Margin="0,0,6,6" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource CardBorder}" Margin="0,0,8,8">
+                    <StackPanel>
+                        <TextBlock Text="Focus" Style="{StaticResource SectionTitle}" />
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="94" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Focus Mode" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <ComboBox Grid.Column="1" Tag="FocusMode" SelectionChanged="CameraComboBox_SelectionChanged" SelectedIndex="0">
+                                <ComboBoxItem Content="Auto" />
+                                <ComboBoxItem Content="Manual" />
+                            </ComboBox>
+                        </Grid>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="94" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="AF Mode" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <ComboBox Grid.Column="1" Tag="AFMode" SelectionChanged="CameraComboBox_SelectionChanged" SelectedIndex="0">
+                                <ComboBoxItem Content="Normal" />
+                                <ComboBoxItem Content="Interval" />
+                                <ComboBoxItem Content="Zoom Trigger" />
+                            </ComboBox>
+                        </Grid>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="94" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Sensitivity" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <ComboBox Grid.Column="1" Tag="AFSensitivity" SelectionChanged="CameraComboBox_SelectionChanged" SelectedIndex="0">
+                                <ComboBoxItem Content="Normal" />
+                                <ComboBoxItem Content="Low" />
+                            </ComboBox>
+                        </Grid>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="80" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="42" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Position" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <Slider x:Name="FocusPositionSlider" Grid.Column="1" Minimum="0" Maximum="100" Value="0" Tag="FocusPosition" ValueChanged="CameraSettingSlider_ValueChanged" />
+                            <TextBlock x:Name="FocusPositionText" Grid.Column="2" Text="0" Style="{StaticResource TechnicalValueTextStyle}" HorizontalAlignment="Right" />
+                        </Grid>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="80" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="42" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Near Limit" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <Slider x:Name="NearLimitSlider" Grid.Column="1" Minimum="0" Maximum="100" Value="0" Tag="NearLimit" ValueChanged="CameraSettingSlider_ValueChanged" />
+                            <TextBlock x:Name="NearLimitText" Grid.Column="2" Text="0" Style="{StaticResource TechnicalValueTextStyle}" HorizontalAlignment="Right" />
+                        </Grid>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="50" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="50" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="58" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Spot X" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <TextBox x:Name="SpotFocusXTextBox" Grid.Column="1" Text="8" Margin="0,0,8,0" />
+                            <TextBlock Grid.Column="2" Text="Y" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <TextBox x:Name="SpotFocusYTextBox" Grid.Column="3" Text="8" Margin="0,0,8,0" />
+                            <Button Grid.Column="4" Content="Set" Tag="SetSpotFocus" Style="{StaticResource SmallButton}" Click="CameraSettingsButton_Click" />
+                        </Grid>
+                        <WrapPanel>
+                            <Button Content="Near" Tag="FocusNear" Style="{StaticResource SmallButton}" Click="CameraSettingsButton_Click" Margin="0,0,6,6" />
+                            <Button Content="Far" Tag="FocusFar" Style="{StaticResource SmallButton}" Click="CameraSettingsButton_Click" Margin="0,0,6,6" />
+                            <Button Content="Stop" Tag="FocusStop" Style="{StaticResource SmallButton}" Click="CameraSettingsButton_Click" Margin="0,0,6,6" />
+                            <Button Content="One Push" Tag="OnePushFocus" Style="{StaticResource SmallButton}" Click="CameraSettingsButton_Click" Margin="0,0,6,6" />
+                            <Button Content="Read Pos" Tag="ReadFocusPosition" Style="{StaticResource SmallButton}" Click="CameraSettingsButton_Click" Margin="0,0,6,6" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource CardBorder}" Margin="0,0,8,8">
+                    <StackPanel>
+                        <TextBlock Text="White Balance" Style="{StaticResource SectionTitle}" />
+                        <ComboBox x:Name="WhiteBalanceModeComboBox" Tag="WhiteBalanceMode" SelectionChanged="CameraComboBox_SelectionChanged" SelectedIndex="0" Margin="0,0,0,8">
+                            <ComboBoxItem Content="Auto" />
+                            <ComboBoxItem Content="ATW" />
+                            <ComboBoxItem Content="Indoor" />
+                            <ComboBoxItem Content="Outdoor" />
+                            <ComboBoxItem Content="One Push WB" />
+                            <ComboBoxItem Content="Manual" />
+                            <ComboBoxItem Content="Outdoor Auto" />
+                            <ComboBoxItem Content="Sodium Vapor Lamp Auto" />
+                            <ComboBoxItem Content="Sodium Vapor Lamp" />
+                            <ComboBoxItem Content="Sodium Vapor Lamp Outdoor Auto" />
+                        </ComboBox>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="70" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="42" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="R Gain" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <Slider x:Name="RGainSlider" Grid.Column="1" Minimum="0" Maximum="255" Value="128" Tag="RGain" ValueChanged="CameraSettingSlider_ValueChanged" />
+                            <TextBlock x:Name="RGainText" Grid.Column="2" Text="128" Style="{StaticResource TechnicalValueTextStyle}" HorizontalAlignment="Right" />
+                        </Grid>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="70" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="42" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="B Gain" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <Slider x:Name="BGainSlider" Grid.Column="1" Minimum="0" Maximum="255" Value="128" Tag="BGain" ValueChanged="CameraSettingSlider_ValueChanged" />
+                            <TextBlock x:Name="BGainText" Grid.Column="2" Text="128" Style="{StaticResource TechnicalValueTextStyle}" HorizontalAlignment="Right" />
+                        </Grid>
+                        <Button Content="One Push WB Trigger" Tag="OnePushWhiteBalance" Style="{StaticResource SmallButton}" Click="CameraSettingsButton_Click" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource CardBorder}" Margin="0,0,0,8">
+                    <StackPanel>
+                        <TextBlock Text="Exposure" Style="{StaticResource SectionTitle}" />
+                        <ComboBox x:Name="ExposureModeComboBox" Tag="AEMode" SelectionChanged="CameraComboBox_SelectionChanged" SelectedIndex="0" Margin="0,0,0,8">
+                            <ComboBoxItem Content="Full Auto" />
+                            <ComboBoxItem Content="Shutter Priority" />
+                            <ComboBoxItem Content="Iris Priority" />
+                            <ComboBoxItem Content="Gain Priority" />
+                            <ComboBoxItem Content="Manual" />
+                            <ComboBoxItem Content="Bright" />
+                        </ComboBox>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="76" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Shutter" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <ComboBox Grid.Column="1" Tag="Shutter" SelectionChanged="CameraComboBox_SelectionChanged" SelectedIndex="15">
+                                <ComboBoxItem Content="1/10000" /><ComboBoxItem Content="1/6000" /><ComboBoxItem Content="1/4000" /><ComboBoxItem Content="1/3000" />
+                                <ComboBoxItem Content="1/2000" /><ComboBoxItem Content="1/1500" /><ComboBoxItem Content="1/1000" /><ComboBoxItem Content="1/725" />
+                                <ComboBoxItem Content="1/500" /><ComboBoxItem Content="1/350" /><ComboBoxItem Content="1/250" /><ComboBoxItem Content="1/180" />
+                                <ComboBoxItem Content="1/125" /><ComboBoxItem Content="1/100" /><ComboBoxItem Content="1/90" /><ComboBoxItem Content="1/60" />
+                                <ComboBoxItem Content="1/50" /><ComboBoxItem Content="1/30" /><ComboBoxItem Content="1/20" /><ComboBoxItem Content="1/15" />
+                                <ComboBoxItem Content="1/10" /><ComboBoxItem Content="1/8" /><ComboBoxItem Content="1/6" /><ComboBoxItem Content="1/4" />
+                                <ComboBoxItem Content="1/3" /><ComboBoxItem Content="1/2" /><ComboBoxItem Content="2/3" /><ComboBoxItem Content="1/1" />
+                            </ComboBox>
+                        </Grid>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="76" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Iris" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <ComboBox Grid.Column="1" Tag="Iris" SelectionChanged="CameraComboBox_SelectionChanged" SelectedIndex="0">
+                                <ComboBoxItem Content="F2.0" /><ComboBoxItem Content="F2.2" /><ComboBoxItem Content="F2.4" /><ComboBoxItem Content="F2.6" />
+                                <ComboBoxItem Content="F2.8" /><ComboBoxItem Content="F3.1" /><ComboBoxItem Content="F3.4" /><ComboBoxItem Content="F3.7" />
+                                <ComboBoxItem Content="F4" /><ComboBoxItem Content="F4.4" /><ComboBoxItem Content="F4.8" /><ComboBoxItem Content="F5.2" />
+                                <ComboBoxItem Content="F5.6" /><ComboBoxItem Content="F6.2" /><ComboBoxItem Content="F6.8" /><ComboBoxItem Content="F7.3" />
+                                <ComboBoxItem Content="F8" /><ComboBoxItem Content="F8.7" /><ComboBoxItem Content="F9.6" /><ComboBoxItem Content="F10" />
+                                <ComboBoxItem Content="F11" /><ComboBoxItem Content="CLOSE" />
+                            </ComboBox>
+                        </Grid>
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="86" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="48" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Gain dB" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <Slider x:Name="GainSlider" Grid.Column="1" Minimum="0" Maximum="36" Value="0" Tag="Gain" ValueChanged="CameraSettingSlider_ValueChanged" />
+                            <TextBlock x:Name="GainText" Grid.Column="2" Text="0" Style="{StaticResource TechnicalValueTextStyle}" HorizontalAlignment="Right" />
+                        </Grid>
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="86" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="48" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Gain Limit" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <Slider x:Name="GainLimitSlider" Grid.Column="1" Minimum="9" Maximum="36" Value="12" Tag="GainLimit" ValueChanged="CameraSettingSlider_ValueChanged" />
+                            <TextBlock x:Name="GainLimitText" Grid.Column="2" Text="12" Style="{StaticResource TechnicalValueTextStyle}" HorizontalAlignment="Right" />
+                        </Grid>
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="86" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="48" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Exp Comp" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <Slider x:Name="ExposureCompSlider" Grid.Column="1" Minimum="-10.5" Maximum="10.5" Value="0" Tag="ExposureCompensation" ValueChanged="CameraSettingSlider_ValueChanged" />
+                            <TextBlock x:Name="ExposureCompText" Grid.Column="2" Text="0" Style="{StaticResource TechnicalValueTextStyle}" HorizontalAlignment="Right" />
+                        </Grid>
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="86" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="48" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Bright" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <Slider x:Name="BrightLevelSlider" Grid.Column="1" Minimum="0" Maximum="100" Value="50" Tag="BrightLevel" ValueChanged="CameraSettingSlider_ValueChanged" />
+                            <TextBlock x:Name="BrightLevelText" Grid.Column="2" Text="50" Style="{StaticResource TechnicalValueTextStyle}" HorizontalAlignment="Right" />
+                        </Grid>
+                        <WrapPanel>
+                            <CheckBox Content="Backlight" Tag="BacklightCompensation" Click="CameraToggle_Click" Margin="0,0,14,6" />
+                            <CheckBox Content="Spot Exposure" Tag="SpotExposure" Click="CameraToggle_Click" Margin="0,0,14,6" />
+                            <CheckBox Content="Slow Shutter" Tag="SlowShutter" Click="CameraToggle_Click" Margin="0,0,14,6" />
+                        </WrapPanel>
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="86" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Max Shutter" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <ComboBox Grid.Column="1" Tag="MaxShutterLimit" SelectionChanged="CameraComboBox_SelectionChanged" SelectedIndex="0">
+                                <ComboBoxItem Content="1/10000" /><ComboBoxItem Content="1/1000" /><ComboBoxItem Content="1/100" /><ComboBoxItem Content="1/60" /><ComboBoxItem Content="1/30" />
+                            </ComboBox>
+                        </Grid>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="86" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Min Shutter" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <ComboBox Grid.Column="1" Tag="MinShutterLimit" SelectionChanged="CameraComboBox_SelectionChanged" SelectedIndex="4">
+                                <ComboBoxItem Content="1/10000" /><ComboBoxItem Content="1/1000" /><ComboBoxItem Content="1/100" /><ComboBoxItem Content="1/60" /><ComboBoxItem Content="1/30" />
+                            </ComboBox>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="2" Grid.Column="0" Style="{StaticResource CardBorder}" Margin="0,0,8,8">
+                    <StackPanel>
+                        <TextBlock Text="Image Processing" Style="{StaticResource SectionTitle}" />
+                        <WrapPanel>
+                            <CheckBox Content="High Resolution" Tag="HighResolutionMode" Click="CameraToggle_Click" Margin="0,0,14,6" />
+                            <CheckBox Content="Visibility Enhancer" Tag="VisibilityEnhancer" Click="CameraToggle_Click" Margin="0,0,14,6" />
+                            <CheckBox Content="Highlight Comp" Tag="HighlightCompensation" Click="CameraToggle_Click" Margin="0,0,14,6" />
+                            <CheckBox Content="High Sensitivity" Tag="HighSensitivityMode" Click="CameraToggle_Click" Margin="0,0,14,6" />
+                            <CheckBox Content="B/W" Tag="BlackAndWhite" Click="CameraToggle_Click" Margin="0,0,14,6" />
+                        </WrapPanel>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="108" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Aperture" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <ComboBox Grid.Column="1" Tag="ApertureMode" SelectionChanged="CameraComboBox_SelectionChanged" SelectedIndex="0">
+                                <ComboBoxItem Content="Auto" />
+                                <ComboBoxItem Content="Manual" />
+                            </ComboBox>
+                        </Grid>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="108" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="42" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Aperture Level" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <Slider x:Name="ApertureLevelSlider" Grid.Column="1" Minimum="0" Maximum="100" Value="50" Tag="ApertureLevel" ValueChanged="CameraSettingSlider_ValueChanged" />
+                            <TextBlock x:Name="ApertureLevelText" Grid.Column="2" Text="50" Style="{StaticResource TechnicalValueTextStyle}" HorizontalAlignment="Right" />
+                        </Grid>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="108" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Defog" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <ComboBox Grid.Column="1" Tag="Defog" SelectionChanged="CameraComboBox_SelectionChanged" SelectedIndex="0">
+                                <ComboBoxItem Content="Off" />
+                                <ComboBoxItem Content="Low" />
+                                <ComboBoxItem Content="Middle" />
+                                <ComboBoxItem Content="High" />
+                            </ComboBox>
+                        </Grid>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="108" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Noise Reduction" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <ComboBox Grid.Column="1" Tag="NoiseReduction" SelectionChanged="CameraComboBox_SelectionChanged" SelectedIndex="0">
+                                <ComboBoxItem Content="Off" /><ComboBoxItem Content="Level 1" /><ComboBoxItem Content="Level 2" /><ComboBoxItem Content="Level 3" /><ComboBoxItem Content="Level 4" /><ComboBoxItem Content="Level 5" />
+                            </ComboBox>
+                        </Grid>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="108" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="42" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="2D NR" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <Slider x:Name="Noise2DSlider" Grid.Column="1" Minimum="0" Maximum="5" Value="0" Tag="2DNoiseReduction" ValueChanged="CameraSettingSlider_ValueChanged" />
+                            <TextBlock x:Name="Noise2DText" Grid.Column="2" Text="0" Style="{StaticResource TechnicalValueTextStyle}" HorizontalAlignment="Right" />
+                        </Grid>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="108" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="42" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="3D NR" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <Slider x:Name="Noise3DSlider" Grid.Column="1" Minimum="0" Maximum="5" Value="0" Tag="3DNoiseReduction" ValueChanged="CameraSettingSlider_ValueChanged" />
+                            <TextBlock x:Name="Noise3DText" Grid.Column="2" Text="0" Style="{StaticResource TechnicalValueTextStyle}" HorizontalAlignment="Right" />
+                        </Grid>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="108" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Chroma" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <ComboBox Grid.Column="1" Tag="ChromaSuppress" SelectionChanged="CameraComboBox_SelectionChanged" SelectedIndex="0">
+                                <ComboBoxItem Content="Off" /><ComboBoxItem Content="Low" /><ComboBoxItem Content="Mid" /><ComboBoxItem Content="High" />
+                            </ComboBox>
+                        </Grid>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="108" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Gamma Mode" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <ComboBox Grid.Column="1" Tag="GammaMode" SelectionChanged="CameraComboBox_SelectionChanged" SelectedIndex="0">
+                                <ComboBoxItem Content="Standard" /><ComboBoxItem Content="Straight" /><ComboBoxItem Content="512 Pattern" />
+                            </ComboBox>
+                        </Grid>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="108" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="42" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Gamma Offset" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <Slider x:Name="GammaOffsetSlider" Grid.Column="1" Minimum="-16" Maximum="64" Value="0" Tag="GammaOffset" ValueChanged="CameraSettingSlider_ValueChanged" />
+                            <TextBlock x:Name="GammaOffsetText" Grid.Column="2" Text="0" Style="{StaticResource TechnicalValueTextStyle}" HorizontalAlignment="Right" />
+                        </Grid>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="108" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="48" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Color Gain" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <Slider x:Name="CustomColorGainSlider" Grid.Column="1" Minimum="60" Maximum="200" Value="100" Tag="CustomColorGain" ValueChanged="CameraSettingSlider_ValueChanged" />
+                            <TextBlock x:Name="CustomColorGainText" Grid.Column="2" Text="100" Style="{StaticResource TechnicalValueTextStyle}" HorizontalAlignment="Right" />
+                        </Grid>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="108" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="48" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Color Phase" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <Slider x:Name="CustomColorPhaseSlider" Grid.Column="1" Minimum="-14" Maximum="14" Value="0" Tag="CustomColorPhase" ValueChanged="CameraSettingSlider_ValueChanged" />
+                            <TextBlock x:Name="CustomColorPhaseText" Grid.Column="2" Text="0" Style="{StaticResource TechnicalValueTextStyle}" HorizontalAlignment="Right" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource CardBorder}" Margin="0,0,8,8">
+                    <StackPanel>
+                        <TextBlock Text="IR / ICR" Style="{StaticResource SectionTitle}" />
+                        <WrapPanel>
+                            <CheckBox Content="ICR" Tag="ICR" Click="CameraToggle_Click" Margin="0,0,14,6" />
+                            <CheckBox Content="Auto ICR" Tag="AutoICR" Click="CameraToggle_Click" Margin="0,0,14,6" />
+                            <Button Content="Visible Mode" Tag="IRMode:Visible" Style="{StaticResource SmallButton}" Click="CameraSettingsButton_Click" Margin="0,0,6,6" />
+                            <Button Content="IR 870 Mode" Tag="IRMode:IR 870" Style="{StaticResource SmallButton}" Click="CameraSettingsButton_Click" Margin="0,0,6,6" />
+                            <Button Content="IR 950 Mode" Tag="IRMode:IR 950" Style="{StaticResource SmallButton}" Click="CameraSettingsButton_Click" Margin="0,0,6,6" />
+                        </WrapPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="108" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="42" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Threshold" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <Slider x:Name="AutoICRThresholdSlider" Grid.Column="1" Minimum="0" Maximum="100" Value="50" Tag="AutoICRThreshold" ValueChanged="CameraSettingSlider_ValueChanged" />
+                            <TextBlock x:Name="AutoICRThresholdText" Grid.Column="2" Text="50" Style="{StaticResource TechnicalValueTextStyle}" HorizontalAlignment="Right" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource CardBorder}" Margin="0,0,0,8">
+                    <StackPanel>
+                        <TextBlock Text="Flip / Freeze / Stabilization" Style="{StaticResource SectionTitle}" />
+                        <WrapPanel>
+                            <CheckBox Content="Freeze" Tag="Freeze" Click="CameraToggle_Click" Margin="0,0,14,6" />
+                            <CheckBox Content="E-FLIP" Tag="EFlip" Click="CameraToggle_Click" Margin="0,0,14,6" />
+                            <CheckBox Content="LR Reverse" Tag="LRReverse" Click="CameraToggle_Click" Margin="0,0,14,6" />
+                            <CheckBox Content="Image Stabilizer" Tag="ImageStabilizer" Click="CameraToggle_Click" Margin="0,0,14,6" />
+                            <CheckBox Content="StableZoom" Tag="StableZoom" Click="CameraToggle_Click" Margin="0,0,14,6" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="3" Grid.Column="0" Style="{StaticResource CardBorder}" Margin="0,0,8,8">
+                    <StackPanel>
+                        <TextBlock Text="Preset / Memory" Style="{StaticResource SectionTitle}" />
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="90" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Preset No." Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <TextBox x:Name="PresetNumberTextBox" Grid.Column="1" Text="1" ToolTip="Preset 1 to 100" />
+                        </Grid>
+                        <WrapPanel>
+                            <Button Content="Save Preset" Tag="SavePreset" Style="{StaticResource SmallButton}" Click="CameraSettingsButton_Click" Margin="0,0,6,6" />
+                            <Button Content="Recall Preset" Tag="RecallPreset" Style="{StaticResource SmallButton}" Click="CameraSettingsButton_Click" Margin="0,0,6,6" />
+                            <Button Content="Custom Save" Tag="SaveCustomPreset" Style="{StaticResource SmallButton}" Click="CameraSettingsButton_Click" Margin="0,0,6,6" />
+                            <Button Content="Custom Recall" Tag="RecallCustomPreset" Style="{StaticResource SmallButton}" Click="CameraSettingsButton_Click" Margin="0,0,6,6" />
+                            <Button Content="Read Memory" Tag="ReadUserMemory" Style="{StaticResource SmallButton}" Click="CameraSettingsButton_Click" Margin="0,0,6,6" />
+                        </WrapPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="70" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="UserMemoryTextBox" Text="0,0000" ToolTip="Hex address 0..7 and value 0000..FFFF" Margin="0,0,8,0" />
+                            <Button Grid.Column="1" Content="Write" Tag="WriteUserMemory" Style="{StaticResource SmallButton}" Click="CameraSettingsButton_Click" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border x:Name="CameraRegisterCard" Visibility="Collapsed" Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" Style="{StaticResource CardBorder}" Margin="0,0,0,8">
+                    <StackPanel>
+                            <TextBlock Text="Advanced / Register" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="Register changes take effect after a camera power cycle."
+                                       Style="{StaticResource MutedTextStyle}"
+                                       Margin="0,0,0,10" />
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="104" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Baud Rate" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <ComboBox Grid.Column="1" Tag="CameraBaudRate" SelectionChanged="CameraComboBox_SelectionChanged" SelectedIndex="0">
+                                <ComboBoxItem Content="9600" />
+                                <ComboBoxItem Content="19200" />
+                                <ComboBoxItem Content="38400" />
+                                <ComboBoxItem Content="57600" />
+                                <ComboBoxItem Content="115200" />
+                            </ComboBox>
+                        </Grid>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="104" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Monitoring" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <ComboBox Grid.Column="1" Tag="MonitoringMode" SelectionChanged="CameraComboBox_SelectionChanged" SelectedIndex="0">
+                                <ComboBoxItem Content="QFHD 29.97p" />
+                                <ComboBoxItem Content="QFHD 25p" />
+                                <ComboBoxItem Content="QFHD 23.98p" />
+                                <ComboBoxItem Content="FHD 59.94p" />
+                                <ComboBoxItem Content="FHD 50p" />
+                                <ComboBoxItem Content="FHD 59.94i" />
+                                <ComboBoxItem Content="FHD 50i" />
+                                <ComboBoxItem Content="FHD 29.97p" />
+                                <ComboBoxItem Content="FHD 25p" />
+                                <ComboBoxItem Content="FHD 23.98p" />
+                                <ComboBoxItem Content="HD 59.94p" />
+                                <ComboBoxItem Content="HD 50p" />
+                            </ComboBox>
+                        </Grid>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="104" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="42" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Zoom Wide" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <Slider x:Name="ZoomLimitWideSlider" Grid.Column="1" Minimum="0" Maximum="100" Value="0" Tag="ZoomLimitWide" ValueChanged="CameraSettingSlider_ValueChanged" />
+                            <TextBlock x:Name="ZoomLimitWideText" Grid.Column="2" Text="0" Style="{StaticResource TechnicalValueTextStyle}" HorizontalAlignment="Right" />
+                        </Grid>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="104" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="42" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Zoom Tele" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <Slider x:Name="ZoomLimitTeleSlider" Grid.Column="1" Minimum="0" Maximum="100" Value="100" Tag="ZoomLimitTele" ValueChanged="CameraSettingSlider_ValueChanged" />
+                            <TextBlock x:Name="ZoomLimitTeleText" Grid.Column="2" Text="100" Style="{StaticResource TechnicalValueTextStyle}" HorizontalAlignment="Right" />
+                        </Grid>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="104" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="42" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Digital Max" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <Slider x:Name="DigitalZoomMaxSlider" Grid.Column="1" Minimum="0" Maximum="100" Value="100" Tag="DigitalZoomMax" ValueChanged="CameraSettingSlider_ValueChanged" />
+                            <TextBlock x:Name="DigitalZoomMaxText" Grid.Column="2" Text="100" Style="{StaticResource TechnicalValueTextStyle}" HorizontalAlignment="Right" />
+                        </Grid>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="104" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="42" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Focus Offset" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <Slider x:Name="FocusOffsetSlider" Grid.Column="1" Minimum="0" Maximum="100" Value="0" Tag="FocusOffset" ValueChanged="CameraSettingSlider_ValueChanged" />
+                            <TextBlock x:Name="FocusOffsetText" Grid.Column="2" Text="0" Style="{StaticResource TechnicalValueTextStyle}" HorizontalAlignment="Right" />
+                        </Grid>
+                        <CheckBox Content="Extended Mode" Tag="ExtendedMode" Click="CameraToggle_Click" Margin="0,0,0,8" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="80" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="RawViscaTextBox" Text="81 01 04 00 FF" Margin="0,0,8,0" />
+                            <Button Grid.Column="1" Content="Send Raw" Tag="SendRawViscaCommand" Style="{StaticResource SmallButton}" Click="CameraSettingsButton_Click" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+                    </Grid>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Grid x:Name="ImageStorageTabContent"
+              Grid.Row="2"
+              Margin="10"
+              Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="StorageSidebarColumn" Width="340" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.ColumnSpan="2"
+                    Background="Transparent"
+                    BorderBrush="{StaticResource DividerBrush}"
+                    BorderThickness="0,0,0,1"
+                    Margin="0,0,0,8"
+                    Padding="2,0,2,8">
+                <StackPanel>
+                    <TextBlock x:Name="ImageStoragePageTitleText" Text="Image Editor / Storage"
+                               Foreground="{StaticResource PrimaryTextBrush}"
+                               FontSize="18"
+                               FontWeight="SemiBold" />
+                    <TextBlock x:Name="ImageStoragePageSubtitleText" Text="Manage capture folder and perform basic image adjustments"
+                               Foreground="{StaticResource MutedTextBrush}"
+                               FontSize="11"
+                               Margin="0,0,0,0" />
+                </StackPanel>
+            </Border>
+
+            <ScrollViewer Grid.Row="1"
+                          Grid.Column="0"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled"
+                          Margin="0,0,10,0">
+                <StackPanel>
+                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="Storage Settings" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="Capture Folder" Style="{StaticResource MutedTextStyle}" Margin="0,0,0,4" />
+                            <TextBox x:Name="CaptureFolderTextBox"
+                                     IsReadOnly="True"
+                                     Margin="0,0,0,8" />
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Button Content="Browse" Style="{StaticResource SmallButton}" Click="BrowseCaptureFolderButton_Click" Margin="0,0,6,0" />
+                                <Button Grid.Column="1" Content="Open Folder" Style="{StaticResource SmallButton}" Click="OpenCaptureFolderButton_Click" />
+                            </Grid>
+                            <CheckBox x:Name="AutoCreateDateFolderCheckBox" Content="Auto create date folder" Margin="0,0,0,6" Checked="StorageSetting_Changed" Unchecked="StorageSetting_Changed" />
+                            <CheckBox x:Name="IncludeLightIdCheckBox" Content="Include active light ID in filename" Margin="0,0,0,6" Checked="StorageSetting_Changed" Unchecked="StorageSetting_Changed" />
+                            <CheckBox x:Name="IncludeTimestampCheckBox" Content="Include timestamp in filename" Margin="0,0,0,10" Checked="StorageSetting_Changed" Unchecked="StorageSetting_Changed" />
+                            <TextBlock Text="Preview filename" Style="{StaticResource MutedTextStyle}" Margin="0,0,0,4" />
+                            <Border Background="#F8FAFC"
+                                    BorderBrush="{StaticResource BorderBrushDark}"
+                                    BorderThickness="1"
+                                    CornerRadius="4"
+                                    Padding="8"
+                                    Margin="0,0,0,10">
+                                <TextBlock x:Name="FilenamePreviewText"
+                                           Text="yyyyMMdd_HHmmss_NO_LIGHT.png"
+                                           Foreground="{StaticResource PrimaryTextBrush}"
+                                           TextTrimming="CharacterEllipsis" />
+                            </Border>
+                            <Button Content="Save Storage Settings"
+                                    Style="{StaticResource PrimaryActionButtonStyle}"
+                                    Click="SaveStorageSettingsButton_Click"
+                                    HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBorder}">
+                        <StackPanel>
+                            <TextBlock Text="Captured Images" Style="{StaticResource SectionTitle}" />
+                            <Button Content="Refresh List" Style="{StaticResource SmallButton}" Click="RefreshEditorImagesButton_Click" Margin="0,0,0,8" />
+                            <ListBox x:Name="EditorImagesList"
+                                     MinHeight="220"
+                                     MaxHeight="360"
+                                     Background="Transparent"
+                                     BorderThickness="0">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="#F8FAFC"
+                                                BorderBrush="{StaticResource DividerBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="4"
+                                                Padding="9"
+                                                Margin="0,0,0,8">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding FileName}"
+                                                               Foreground="{StaticResource PrimaryTextBrush}"
+                                                               FontWeight="SemiBold"
+                                                               FontSize="12"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding CapturedAt}"
+                                                               Foreground="{StaticResource MutedTextBrush}"
+                                                               FontSize="11"
+                                                               Margin="0,2,0,0" />
+                                                </StackPanel>
+                                                <Border Grid.Column="1"
+                                                        Background="#EEF2FF"
+                                                        BorderBrush="#C7D2FE"
+                                                        BorderThickness="1"
+                                                        CornerRadius="4"
+                                                        Padding="6,1"
+                                                        Margin="8,0,0,0"
+                                                        VerticalAlignment="Top">
+                                                    <TextBlock Text="{Binding LightId}"
+                                                               Foreground="{StaticResource SelectedLightBrush}"
+                                                               FontSize="10"
+                                                               FontWeight="SemiBold" />
+                                                </Border>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Button Content="Load Image" Style="{StaticResource SmallButton}" Click="LoadSelectedEditorImageButton_Click" Margin="0,0,6,0" />
+                                <Button Grid.Column="1" Content="Browse Image" Style="{StaticResource SmallButton}" Click="BrowseEditorImageButton_Click" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <Grid Grid.Row="1" Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Border Background="#FFFFFF"
+                        BorderBrush="{StaticResource BorderBrushDark}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="8"
+                        ClipToBounds="True">
+                    <Grid>
+                        <Border Background="#0F172A"
+                                CornerRadius="6" />
+                        <TextBlock x:Name="InlineEditorPlaceholderText"
+                                   Text="Load an image to edit"
+                                   Foreground="#94A3B8"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   FontSize="16" />
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                                      VerticalScrollBarVisibility="Auto">
+                            <Grid MinHeight="420" MinWidth="560">
+                                <Grid HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                                    <Grid.RenderTransform>
+                                        <ScaleTransform x:Name="InlineEditorScaleTransform" ScaleX="1" ScaleY="1" />
+                                    </Grid.RenderTransform>
+                                    <Image x:Name="InlineEditorImage"
+                                           Stretch="Uniform"
+                                           MouseLeftButtonDown="InlineEditorImage_MouseLeftButtonDown"
+                                           MouseMove="InlineEditorImage_MouseMove"
+                                           MouseLeftButtonUp="InlineEditorImage_MouseLeftButtonUp" />
+                                    <Canvas x:Name="InlineCropCanvas" IsHitTestVisible="False" Visibility="Collapsed">
+                                        <Rectangle x:Name="InlineCropRect"
+                                                   Stroke="#38BDF8"
+                                                   StrokeThickness="2"
+                                                   StrokeDashArray="4 2"
+                                                   Fill="#3338BDF8"
+                                                   Visibility="Collapsed" />
+                                    </Canvas>
+                                </Grid>
+                            </Grid>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <Border x:Name="InlineEditorControlsPanel"
+                        Grid.Row="1"
+                        Style="{StaticResource CardBorder}"
+                        IsEnabled="False"
+                        Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock x:Name="InlineEditorFileText"
+                                   Text="No image loaded"
+                                   Foreground="{StaticResource MutedTextBrush}"
+                                   FontSize="12"
+                                   TextTrimming="CharacterEllipsis"
+                                   Margin="0,0,0,8" />
+                        <WrapPanel>
+                            <Border Background="#F8FAFC"
+                                    BorderBrush="{StaticResource DividerBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="8"
+                                    Margin="0,0,10,10">
+                                <StackPanel>
+                                    <TextBlock Text="View" Style="{StaticResource MutedTextStyle}" Margin="0,0,0,6" />
+                                    <WrapPanel>
+                                        <Button Content="Zoom -" Tag="ZoomOut" Style="{StaticResource SmallButton}" Click="InlineEditorCommandButton_Click" Margin="0,0,6,0" />
+                                        <Button Content="Zoom +" Tag="ZoomIn" Style="{StaticResource SmallButton}" Click="InlineEditorCommandButton_Click" Margin="0,0,6,0" />
+                                        <Button Content="Fit" Tag="Fit" Style="{StaticResource SmallButton}" Click="InlineEditorCommandButton_Click" Margin="0,0,6,0" />
+                                        <Button Content="Reset" Tag="ResetView" Style="{StaticResource SmallButton}" Click="InlineEditorCommandButton_Click" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="#F8FAFC"
+                                    BorderBrush="{StaticResource DividerBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="8"
+                                    Margin="0,0,10,10">
+                                <StackPanel>
+                                    <TextBlock Text="Transform" Style="{StaticResource MutedTextStyle}" Margin="0,0,0,6" />
+                                    <WrapPanel>
+                                        <Button Content="Rotate L" Tag="RotateLeft" Style="{StaticResource SmallButton}" Click="InlineEditorCommandButton_Click" Margin="0,0,6,0" />
+                                        <Button Content="Rotate R" Tag="RotateRight" Style="{StaticResource SmallButton}" Click="InlineEditorCommandButton_Click" Margin="0,0,6,0" />
+                                        <Button Content="Flip H" Tag="FlipHorizontal" Style="{StaticResource SmallButton}" Click="InlineEditorCommandButton_Click" Margin="0,0,6,0" />
+                                        <Button Content="Flip V" Tag="FlipVertical" Style="{StaticResource SmallButton}" Click="InlineEditorCommandButton_Click" Margin="0,0,6,0" />
+                                        <ToggleButton x:Name="InlineCropToggleButton"
+                                                      Content="✂ Cắt ảnh"
+                                                      MinHeight="44"
+                                                      Padding="10,4"
+                                                      ToolTip="Bật chế độ cắt rồi kéo khung trực tiếp trên ảnh để cắt"
+                                                      Checked="InlineCropToggleButton_Changed"
+                                                      Unchecked="InlineCropToggleButton_Changed" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="{DynamicResource PanelAltBrush}"
+                                    BorderBrush="{DynamicResource DividerBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="8"
+                                    Margin="0,0,10,10">
+                                <StackPanel>
+                                    <TextBlock Text="Adjust" Style="{StaticResource MutedTextStyle}" Margin="0,0,0,6" />
+                                    <WrapPanel>
+                                        <Button x:Name="InlineAutoEnhanceButton" Content="✨ Cân bằng tự động" Style="{StaticResource SmallButton}" Click="InlineAutoEnhanceButton_Click" ToolTip="Tự động tăng tương phản cục bộ (CLAHE) giúp rõ chi tiết ảnh UV/IR" Margin="0,0,6,0" />
+                                        <Button x:Name="InlineCompareOriginalButton" Content="👁 Giữ xem gốc" Style="{StaticResource SmallButton}" PreviewMouseLeftButtonDown="InlineCompareOriginal_Down" PreviewMouseLeftButtonUp="InlineCompareOriginal_Up" MouseLeave="InlineCompareOriginal_Leave" ToolTip="Nhấn giữ để đối chiếu với ảnh gốc ban đầu" Margin="0,0,6,0" />
+                                        <Button x:Name="InlineUndoButton" Content="↶ Hoàn tác" Style="{StaticResource SmallButton}" Click="InlineUndoButton_Click" ToolTip="Hoàn tác (Ctrl+Z)" Margin="0,0,6,0" />
+                                        <Button x:Name="InlineRedoButton" Content="↷ Làm lại" Style="{StaticResource SmallButton}" Click="InlineRedoButton_Click" ToolTip="Làm lại (Ctrl+Y)" Margin="0,0,6,0" />
+                                        <Button Content="Reset Edits" Tag="ResetEdits" Style="{StaticResource DangerButtonStyle}" Click="InlineEditorCommandButton_Click" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="#F8FAFC"
+                                    BorderBrush="{StaticResource DividerBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="8"
+                                    Margin="0,0,0,10">
+                                <StackPanel>
+                                    <TextBlock Text="Export" Style="{StaticResource MutedTextStyle}" Margin="0,0,0,6" />
+                                    <WrapPanel>
+                                        <Button Content="Save" Tag="Save" Style="{StaticResource PrimaryActionButtonStyle}" Click="InlineEditorCommandButton_Click" Margin="0,0,6,0" />
+                                        <Button Content="Save As" Tag="SaveAs" Style="{StaticResource SmallButton}" Click="InlineEditorCommandButton_Click" Margin="0,0,6,0" />
+                                        <Button Content="Export Copy" Tag="ExportCopy" Style="{StaticResource SmallButton}" Click="InlineEditorCommandButton_Click" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+                        </WrapPanel>
+                        <Grid Margin="0,4,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="90" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="48" />
+                                <ColumnDefinition Width="90" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="48" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Brightness" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <Slider x:Name="InlineBrightnessSlider" Grid.Column="1" Minimum="-100" Maximum="100" Value="0" Tag="Brightness" ValueChanged="InlineEditorAdjustmentSlider_ValueChanged" />
+                            <TextBlock x:Name="InlineBrightnessText" Grid.Column="2" Text="0" Style="{StaticResource TechnicalValueTextStyle}" HorizontalAlignment="Right" />
+                            <TextBlock Grid.Column="3" Text="Contrast" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" Margin="14,0,0,0" />
+                            <Slider x:Name="InlineContrastSlider" Grid.Column="4" Minimum="-100" Maximum="100" Value="0" Tag="Contrast" ValueChanged="InlineEditorAdjustmentSlider_ValueChanged" />
+                            <TextBlock x:Name="InlineContrastText" Grid.Column="5" Text="0" Style="{StaticResource TechnicalValueTextStyle}" HorizontalAlignment="Right" />
+                        </Grid>
+                        <Grid Margin="0,4,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="90" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="48" />
+                                <ColumnDefinition Width="90" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="48" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Saturation" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                            <Slider x:Name="InlineSaturationSlider" Grid.Column="1" Minimum="-100" Maximum="100" Value="0" Tag="Saturation" ValueChanged="InlineEditorAdjustmentSlider_ValueChanged" />
+                            <TextBlock x:Name="InlineSaturationText" Grid.Column="2" Text="0" Style="{StaticResource TechnicalValueTextStyle}" HorizontalAlignment="Right" />
+                            <TextBlock Grid.Column="3" Text="Sharpness" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" Margin="14,0,0,0" />
+                            <Slider x:Name="InlineSharpnessSlider"
+                                    Grid.Column="4"
+                                    Minimum="0"
+                                    Maximum="100"
+                                    Value="0"
+                                    Tag="Sharpness"
+                                    IsEnabled="False"
+                                    ToolTip="Sharpness adjustment is not available in this version."
+                                    ValueChanged="InlineEditorAdjustmentSlider_ValueChanged" />
+                            <TextBlock x:Name="InlineSharpnessText" Grid.Column="5" Text="N/A" Style="{StaticResource TechnicalValueTextStyle}" HorizontalAlignment="Right" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <Grid x:Name="GuideTabContent"
+              Grid.Row="2"
+              Margin="10"
+              Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Border Background="Transparent"
+                    BorderBrush="{StaticResource DividerBrush}"
+                    BorderThickness="0,0,0,1"
+                    Margin="0,0,0,8"
+                    Padding="2,0,2,8">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock x:Name="GuidePageTitleText"
+                                   Text="Hướng dẫn &amp; Công cụ vận hành"
+                                   Foreground="{StaticResource PrimaryTextBrush}"
+                                   FontSize="18"
+                                   FontWeight="SemiBold" />
+                        <TextBlock x:Name="GuidePageSubtitleText"
+                                   Text="Tra cứu chức năng, kiểm tra kết nối thật và quản lý cấu hình chụp"
+                                   Foreground="{StaticResource MutedTextBrush}"
+                                   FontSize="11" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock x:Name="LanguageLabelText"
+                                   Text="Ngôn ngữ"
+                                   Foreground="{StaticResource MutedTextBrush}"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,8,0" />
+                        <ComboBox x:Name="LanguageComboBox"
+                                  Width="132"
+                                  SelectionChanged="LanguageComboBox_SelectionChanged"
+                                  AutomationProperties.Name="Ngôn ngữ giao diện">
+                            <ComboBoxItem Content="Tiếng Việt" Tag="vi" />
+                            <ComboBoxItem Content="English" Tag="en" />
+                        </ComboBox>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.05*" MinWidth="470" />
+                    <ColumnDefinition Width="*" MinWidth="470" />
+                </Grid.ColumnDefinitions>
+
+                <ScrollViewer Grid.Column="0"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              Margin="0,0,8,0">
+                    <StackPanel>
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,8">
+                            <StackPanel>
+                                <TextBlock x:Name="GuideSearchTitleText"
+                                           Text="Tìm trong hướng dẫn"
+                                           Style="{StaticResource SectionTitle}" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="GuideSearchTextBox"
+                                             TextChanged="GuideSearchTextBox_TextChanged"
+                                             AutomationProperties.Name="Tìm trong hướng dẫn"
+                                             ToolTip="Ví dụ: đèn, zoom, COM, lỗi kết nối" />
+                                    <Button Grid.Column="1"
+                                            x:Name="ClearGuideSearchButton"
+                                            Content="Xóa"
+                                            Style="{StaticResource SmallButton}"
+                                            Click="ClearGuideSearchButton_Click"
+                                            Margin="8,0,0,0" />
+                                </Grid>
+                                <TextBlock x:Name="GuideSearchResultText"
+                                           Text="Nhập từ khóa để lọc các mục bên dưới."
+                                           Foreground="{StaticResource MutedTextBrush}"
+                                           FontSize="11"
+                                           Margin="0,6,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border x:Name="QuickStartGuideCard" Style="{StaticResource CardBorder}" Margin="0,0,0,8">
+                            <Expander x:Name="QuickStartGuideExpander" Header="Bắt đầu nhanh" IsExpanded="True">
+                                <TextBlock x:Name="QuickStartGuideText"
+                                           TextWrapping="Wrap"
+                                           LineHeight="21"
+                                           Margin="0,8,0,0"
+                                           Text="1. Kết nối bộ điều khiển đèn: chọn đúng cổng COM và 115200 baud, sau đó nhấn Kết nối.&#x0a;2. Kết nối camera: mở Cài đặt Camera, chọn cổng VISCA và baud của camera (mặc định 9600).&#x0a;3. Chọn đúng kênh sáng rồi nhấn ON. Khi chọn kênh mới, app tắt kênh cũ trước.&#x0a;4. Điều chỉnh Zoom, Focus, Exposure và White Balance. Theo dõi TX/RX trong Nhật ký lệnh." />
+                            </Expander>
+                        </Border>
+
+                        <Border x:Name="LightGuideCard" Style="{StaticResource CardBorder}" Margin="0,0,0,8">
+                            <Expander x:Name="LightGuideExpander" Header="Điều khiển nguồn sáng">
+                                <TextBlock x:Name="LightGuideText"
+                                           TextWrapping="Wrap"
+                                           LineHeight="21"
+                                           Margin="0,8,0,0"
+                                           Text="DIRECT là chiếu thẳng; LEFT/RIGHT OBLIQUE là chiếu xiên trái/phải; BACKLIGHT là chiếu ngược; COAXIAL là đồng trục. Các số 365–950 là bước sóng nm, W/WL/WR/WB/WC là ánh sáng trắng. Hệ thống chỉ cho phép một kênh sáng hoạt động. ALL OFF tắt toàn bộ kênh ngay lập tức." />
+                            </Expander>
+                        </Border>
+
+                        <Border x:Name="CameraGuideCard" Style="{StaticResource CardBorder}" Margin="0,0,0,8">
+                            <Expander x:Name="CameraGuideExpander" Header="Điều khiển Camera ER8530">
+                                <TextBlock x:Name="CameraGuideText"
+                                           TextWrapping="Wrap"
+                                           LineHeight="21"
+                                           Margin="0,8,0,0"
+                                           Text="Zoom thay đổi trường nhìn. AF tự lấy nét; MF cho phép Focus Near/Far. Exposure điều khiển độ sáng qua Shutter, Iris và Gain. White Balance cân bằng màu theo nguồn sáng. ICR chuyển bộ lọc hồng ngoại; Defog tăng khả năng nhìn trong môi trường sương; Freeze giữ khung hình. Preset lưu và gọi lại trạng thái camera. Các thay đổi Baud/Monitoring cần khởi động lại camera." />
+                            </Expander>
+                        </Border>
+
+                        <Border x:Name="StatusGuideCard" Style="{StaticResource CardBorder}" Margin="0,0,0,8">
+                            <Expander x:Name="StatusGuideExpander" Header="Trạng thái kết nối">
+                                <TextBlock x:Name="StatusGuideText"
+                                           TextWrapping="Wrap"
+                                           LineHeight="21"
+                                           Margin="0,8,0,0"
+                                           Text="Connected nghĩa là cổng serial đã mở. Disconnected nghĩa là chưa có liên kết. TX là gói app gửi đi; RX là phản hồi từ thiết bị; ERR là lỗi giao tiếp. Đèn và camera thường dùng hai cổng COM riêng. Không chọn cùng một cổng cho cả hai kết nối." />
+                            </Expander>
+                        </Border>
+
+                        <Border x:Name="TroubleshootingGuideCard" Style="{StaticResource CardBorder}" Margin="0,0,0,8">
+                            <Expander x:Name="TroubleshootingGuideExpander" Header="Xử lý sự cố">
+                                <TextBlock x:Name="TroubleshootingGuideText"
+                                           TextWrapping="Wrap"
+                                           LineHeight="21"
+                                           Margin="0,8,0,0"
+                                           Text="Không thấy COM: kiểm tra cáp USB, driver và nhấn Làm mới. Camera không phản hồi: kiểm tra đúng baud, dây TX/RX/GND và địa chỉ VISCA. Đèn không bật: kiểm tra cổng điều khiển, nguồn LED và log RX. Timeout: thiết bị đã nhận cổng nhưng không trả gói đúng hạn. CAP/REC chỉ hoạt động sau khi tích hợp nguồn video." />
+                            </Expander>
+                        </Border>
+
+                        <Border x:Name="AboutGuideCard" Style="{StaticResource CardBorder}">
+                            <Expander x:Name="AboutGuideExpander" Header="Giới thiệu">
+                                <StackPanel Margin="0,8,0,0">
+                                    <TextBlock x:Name="AboutGuideText"
+                                               TextWrapping="Wrap"
+                                               LineHeight="21"
+                                               Text="Multispectral Imaging Control hỗ trợ điều khiển Sony FCB-ER8530/ER8550 qua VISCA và hệ đèn đa phổ qua Arduino. Ứng dụng này vận hành thiết bị thật; không có chế độ mô phỏng." />
+                                    <TextBlock x:Name="AppVersionText"
+                                               Foreground="{StaticResource MutedTextBrush}"
+                                               FontSize="11"
+                                               Margin="0,8,0,8" />
+                                    <Button x:Name="OpenCameraManualButton"
+                                            Content="Mở tài liệu kỹ thuật PDF"
+                                            Style="{StaticResource SmallButton}"
+                                            Click="OpenCameraManualButton_Click"
+                                            HorizontalAlignment="Left" />
+                                </StackPanel>
+                            </Expander>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <ScrollViewer Grid.Column="1"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              Margin="8,0,0,0">
+                    <StackPanel>
+                        <Border x:Name="DiagnosticsCard" Visibility="Collapsed" Style="{StaticResource CardBorder}" Margin="0,0,0,8">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock x:Name="DiagnosticsTitleText" Text="Chẩn đoán kết nối thật" Style="{StaticResource SectionTitle}" Margin="0,0,0,2" />
+                                        <TextBlock x:Name="DiagnosticsHintText" Text="Kiểm tra cổng, trạng thái và phản hồi camera" Foreground="{StaticResource MutedTextBrush}" FontSize="11" />
+                                    </StackPanel>
+                                    <Button x:Name="RunDiagnosticsButton"
+                                            Grid.Column="1"
+                                            Content="Chạy kiểm tra"
+                                            Style="{StaticResource PrimaryActionButtonStyle}"
+                                            Click="RunDiagnosticsButton_Click" />
+                                </Grid>
+                                <ProgressBar x:Name="DiagnosticsProgressBar"
+                                             Height="4"
+                                             IsIndeterminate="True"
+                                             Visibility="Collapsed"
+                                             Margin="0,0,0,8" />
+                                <ItemsControl x:Name="DiagnosticsItemsControl">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="#F8FAFC"
+                                                    BorderBrush="{StaticResource DividerBrush}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="9"
+                                                    Padding="8"
+                                                    Margin="0,0,0,6">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="54" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding Status}" FontWeight="Bold" FontSize="11">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Status}" Value="PASS"><Setter Property="Foreground" Value="{StaticResource ActiveLightBrush}" /></DataTrigger>
+                                                                    <DataTrigger Binding="{Binding Status}" Value="WARN"><Setter Property="Foreground" Value="{StaticResource WarningBrush}" /></DataTrigger>
+                                                                    <DataTrigger Binding="{Binding Status}" Value="FAIL"><Setter Property="Foreground" Value="{StaticResource ErrorBrush}" /></DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                    <StackPanel Grid.Column="1">
+                                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}" />
+                                                        <TextBlock Text="{Binding Details}" TextWrapping="Wrap" Foreground="{StaticResource MutedTextBrush}" FontSize="11" Margin="0,2,0,0" />
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,8">
+                            <StackPanel>
+                                <TextBlock x:Name="ProfilesTitleText" Text="Cấu hình chụp" Style="{StaticResource SectionTitle}" />
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="112" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="ProfileNameLabelText" Text="Tên cấu hình" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                                    <TextBox x:Name="ProfileNameTextBox" Grid.Column="1" ToolTip="Ví dụ: Kiểm tra UV 365" />
+                                </Grid>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="112" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="ProfileLightLabelText" Text="Nguồn sáng" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                                    <ComboBox x:Name="ProfileLightComboBox" Grid.Column="1" DisplayMemberPath="DisplayName" />
+                                </Grid>
+                                <TextBlock x:Name="ProfileCaptureHintText"
+                                           Text="Lưu nguồn sáng, Zoom, Exposure và White Balance đang chọn."
+                                           TextWrapping="Wrap"
+                                           Foreground="{StaticResource MutedTextBrush}"
+                                           FontSize="11"
+                                           Margin="0,0,0,8" />
+                                <Button x:Name="SaveProfileButton"
+                                        Content="Lưu cấu hình hiện tại"
+                                        Style="{StaticResource SmallButton}"
+                                        Click="SaveProfileButton_Click"
+                                        HorizontalAlignment="Stretch"
+                                        Margin="0,0,0,8" />
+                                <TextBlock x:Name="NoProfilesText"
+                                           Text="No saved profiles yet. Save the current setup to create one."
+                                           Foreground="{StaticResource MutedTextBrush}"
+                                           FontSize="11"
+                                           TextWrapping="Wrap"
+                                           Margin="0,0,0,6" />
+                                <ComboBox x:Name="CaptureProfileComboBox"
+                                          DisplayMemberPath="Name"
+                                          Margin="0,0,0,8"
+                                          SelectionChanged="CaptureProfileComboBox_SelectionChanged" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button x:Name="ApplyProfileButton"
+                                            Content="Áp dụng"
+                                            Style="{StaticResource PrimaryActionButtonStyle}"
+                                             IsEnabled="False"
+                                             Click="ApplyProfileButton_Click"
+                                            Margin="0,0,4,0" />
+                                    <Button x:Name="DeleteProfileButton"
+                                            Grid.Column="1"
+                                             Content="Xóa"
+                                             Style="{StaticResource DangerButtonStyle}"
+                                             IsEnabled="False"
+                                             Click="DeleteProfileButton_Click"
+                                            Margin="4,0,0,0" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border x:Name="CommandLogCard" Visibility="Collapsed" Style="{StaticResource CardBorder}">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock x:Name="CommandLogTitleText" Text="Nhật ký lệnh TX/RX" Style="{StaticResource SectionTitle}" Margin="0,0,0,2" />
+                                        <TextBlock x:Name="CommandLogHintText" Text="Tối đa 500 bản ghi trong phiên làm việc" Foreground="{StaticResource MutedTextBrush}" FontSize="11" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                        <Button x:Name="ExportCommandLogButton" Content="Xuất CSV" Style="{StaticResource SmallButton}" Click="ExportCommandLogButton_Click" Margin="0,0,6,0" />
+                                        <Button x:Name="ClearCommandLogButton" Content="Xóa log" Style="{StaticResource DangerButtonStyle}" Click="ClearCommandLogButton_Click" />
+                                    </StackPanel>
+                                </Grid>
+                                <Grid Height="250">
+                                <DataGrid x:Name="CommandLogGrid"
+                                          IsReadOnly="True"
+                                          AutoGenerateColumns="False"
+                                          CanUserAddRows="False"
+                                          CanUserDeleteRows="False"
+                                          HeadersVisibility="Column"
+                                          GridLinesVisibility="Horizontal"
+                                          BorderBrush="{StaticResource BorderBrushDark}"
+                                          BorderThickness="1"
+                                          EnableRowVirtualization="True"
+                                          AlternatingRowBackground="#F8FAFC">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Time" Binding="{Binding TimeText}" Width="88" />
+                                        <DataGridTextColumn Header="Device" Binding="{Binding Device}" Width="82" />
+                                        <DataGridTextColumn Header="Dir" Binding="{Binding Direction}" Width="48" />
+                                        <DataGridTextColumn Header="Command" Binding="{Binding Command}" Width="150" />
+                                        <DataGridTextColumn Header="Payload" Binding="{Binding Payload}" Width="*" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                                <TextBlock x:Name="NoCommandLogText"
+                                           Text="No commands have been sent in this session."
+                                           Foreground="{StaticResource MutedTextBrush}"
+                                           FontSize="12"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Top"
+                                           Margin="0,56,0,0"
+                                           IsHitTestVisible="False" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+
+        <Border Grid.Row="3"
+                Background="#FFFFFF"
+                BorderBrush="{StaticResource BorderBrushDark}"
+                BorderThickness="0,1,0,0">
+            <Grid Margin="16,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal"
+                            VerticalAlignment="Center">
+                    <Ellipse x:Name="StatusDot"
+                             Width="8"
+                             Height="8"
+                             Fill="{StaticResource ActiveLightBrush}"
+                             Margin="0,0,8,0" />
+                    <TextBlock x:Name="StatusText"
+                               Text="Ready"
+                               Foreground="{StaticResource PrimaryTextBrush}"
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center" />
+                    <ProgressBar x:Name="CameraBusyProgress"
+                                 Width="84"
+                                 Height="4"
+                                 Margin="12,0,0,0"
+                                 IsIndeterminate="True"
+                                 Visibility="Collapsed"
+                                 VerticalAlignment="Center"
+                                 AutomationProperties.Name="Camera command in progress" />
+                </StackPanel>
+
+                <StackPanel x:Name="LastCommandPanel" Visibility="Collapsed" Grid.Column="1"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center">
+                    <TextBlock Text="Last Command:"
+                               Foreground="{StaticResource MutedTextBrush}"
+                               FontSize="12" />
+                    <TextBlock x:Name="LastCommandText"
+                               Text="None"
+                               Foreground="{StaticResource PrimaryTextBrush}"
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               TextTrimming="CharacterEllipsis"
+                               Margin="6,0,0,0" />
+                </StackPanel>
+            </Grid>
+        </Border>
+        <Border x:Name="ToastBanner"
+                Grid.Row="2"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Bottom"
+                Margin="0,0,20,16"
+                Panel.ZIndex="100"
+                Visibility="Collapsed"
+                Background="#E60F172A"
+                BorderBrush="#38BDF8"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="14,10">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Ellipse x:Name="ToastAccentDot" Width="8" Height="8" Fill="#22C55E" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <TextBlock x:Name="ToastMessageText"
+                           Text=""
+                           Foreground="#F8FAFC"
+                           FontSize="13"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center"
+                           MaxWidth="360"
+                           TextWrapping="Wrap" />
+                <Button x:Name="ToastActionButton"
+                        Content="Xem ngay"
+                        Visibility="Collapsed"
+                        Style="{StaticResource PrimaryActionButtonStyle}"
+                        Height="30"
+                        MinHeight="30"
+                        Padding="10,2"
+                        Margin="12,0,0,0"
+                        Click="ReviewLatestButton_Click" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

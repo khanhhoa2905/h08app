@@ -1,0 +1,23 @@
+# Build & IDE outputs
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.cache
+
+# Local NuGet cache & temp folders
+.packages/
+tmp/
+CapturedImages/
+
+# Test build outputs
+video-check/out/
+video-check/obj/
+video-check/StationUi/out/
+video-check/StationUi/display-out/
+video-check/StationUi/obj/
+
+# OS files
+Thumbs.db
+.DS_Store

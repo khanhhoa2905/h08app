@@ -1,0 +1,258 @@
+<Window x:Class="H08Multispectral.ImageEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Image Editor"
+        Width="1100"
+        Height="760"
+        MinWidth="900"
+        MinHeight="620"
+        FontFamily="Segoe UI Variable Text, Segoe UI"
+        Background="{StaticResource AppBackgroundBrush}"
+        WindowStartupLocation="CenterOwner"
+        Loaded="Window_Loaded">
+    <Window.Resources>
+        <Style x:Key="EditorCardStyle" TargetType="{x:Type Border}">
+            <Setter Property="Background" Value="{StaticResource PanelBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrushDark}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="12" />
+        </Style>
+
+        <Style x:Key="EditorTitleStyle" TargetType="{x:Type TextBlock}">
+            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+
+        <Style x:Key="EditorSliderLabelStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource MutedTextStyle}">
+            <Setter Property="Margin" Value="0,8,0,3" />
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="60" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="30" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0"
+                Background="{StaticResource PanelBrush}"
+                BorderBrush="{StaticResource BorderBrushDark}"
+                BorderThickness="0,0,0,1">
+            <Grid Margin="18,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Capture Preview"
+                               Foreground="{StaticResource PrimaryTextBrush}"
+                               FontSize="18"
+                               FontWeight="SemiBold" />
+                    <TextBlock x:Name="FileNameText"
+                               Text="Image"
+                               Foreground="{StaticResource MutedTextBrush}"
+                               FontSize="12"
+                               TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+
+                <Button Grid.Column="1"
+                        Content="Close"
+                        Style="{StaticResource SmallButtonStyle}"
+                        Click="CloseButton_Click"
+                        VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="280" />
+            </Grid.ColumnDefinitions>
+
+            <Border Background="#FFFFFF"
+                    BorderBrush="{StaticResource BorderBrushDark}"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="8"
+                    ClipToBounds="True"
+                    Margin="0,0,12,0">
+                <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Auto"
+                              Background="#EEF2F7">
+                    <Grid MinHeight="520"
+                          MinWidth="560">
+                        <Image x:Name="PreviewImage"
+                               Stretch="Uniform"
+                               RenderTransformOrigin="0.5,0.5"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center">
+                            <Image.RenderTransform>
+                                <ScaleTransform x:Name="ImageScaleTransform"
+                                                ScaleX="1"
+                                                ScaleY="1" />
+                            </Image.RenderTransform>
+                        </Image>
+                    </Grid>
+                </ScrollViewer>
+            </Border>
+
+            <ScrollViewer x:Name="EditorControlsPanel"
+                          Grid.Column="1"
+                          IsEnabled="False"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <StackPanel>
+                    <Border Style="{StaticResource EditorCardStyle}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="View" Style="{StaticResource EditorTitleStyle}" />
+                            <UniformGrid Columns="2" Rows="2">
+                                <Button Content="Zoom -"
+                                        Style="{StaticResource SmallButtonStyle}"
+                                        Click="ZoomOutButton_Click"
+                                        Margin="0,0,6,6" />
+                                <Button Content="Zoom +"
+                                        Style="{StaticResource SmallButtonStyle}"
+                                        Click="ZoomInButton_Click"
+                                        Margin="0,0,0,6" />
+                                <Button Content="Fit"
+                                        Style="{StaticResource SmallButtonStyle}"
+                                        Click="FitButton_Click"
+                                        Margin="0,0,6,0" />
+                                <Button Content="Reset View"
+                                        Style="{StaticResource SmallButtonStyle}"
+                                        Click="ResetViewButton_Click" />
+                            </UniformGrid>
+                            <TextBlock x:Name="ZoomText"
+                                       Text="Zoom: 100%"
+                                       Foreground="{StaticResource MutedTextBrush}"
+                                       FontFamily="Cascadia Mono, Consolas"
+                                       Typography.NumeralAlignment="Tabular"
+                                       FontSize="12"
+                                       Margin="0,8,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource EditorCardStyle}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="Transform" Style="{StaticResource EditorTitleStyle}" />
+                            <UniformGrid Columns="2" Rows="2">
+                                <Button Content="Rotate L"
+                                        Style="{StaticResource SmallButtonStyle}"
+                                        Click="RotateLeftButton_Click"
+                                        Margin="0,0,6,6" />
+                                <Button Content="Rotate R"
+                                        Style="{StaticResource SmallButtonStyle}"
+                                        Click="RotateRightButton_Click"
+                                        Margin="0,0,0,6" />
+                                <Button Content="Flip H"
+                                        Style="{StaticResource SmallButtonStyle}"
+                                        Click="FlipHorizontalButton_Click"
+                                        Margin="0,0,6,0" />
+                                <Button Content="Flip V"
+                                        Style="{StaticResource SmallButtonStyle}"
+                                        Click="FlipVerticalButton_Click" />
+                            </UniformGrid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource EditorCardStyle}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="Adjust" Style="{StaticResource EditorTitleStyle}" />
+
+                            <TextBlock Text="Brightness" Style="{StaticResource EditorSliderLabelStyle}" />
+                            <Slider x:Name="BrightnessSlider"
+                                    Minimum="-100"
+                                    Maximum="100"
+                                    Value="0"
+                                    TickFrequency="1"
+                                    ValueChanged="AdjustmentSlider_ValueChanged" />
+
+                            <TextBlock Text="Contrast" Style="{StaticResource EditorSliderLabelStyle}" />
+                            <Slider x:Name="ContrastSlider"
+                                    Minimum="-100"
+                                    Maximum="100"
+                                    Value="0"
+                                    TickFrequency="1"
+                                    ValueChanged="AdjustmentSlider_ValueChanged" />
+
+                            <TextBlock Text="Saturation" Style="{StaticResource EditorSliderLabelStyle}" />
+                            <Slider x:Name="SaturationSlider"
+                                    Minimum="-100"
+                                    Maximum="100"
+                                    Value="0"
+                                    TickFrequency="1"
+                                    ValueChanged="AdjustmentSlider_ValueChanged" />
+
+                            <TextBlock Text="Sharpness" Style="{StaticResource EditorSliderLabelStyle}" />
+                            <Slider x:Name="SharpnessSlider"
+                                    Minimum="0"
+                                    Maximum="100"
+                                    Value="0"
+                                    TickFrequency="1"
+                                    IsEnabled="False"
+                                    ToolTip="Sharpness adjustment is not available in this version."
+                                    ValueChanged="SharpnessSlider_ValueChanged" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource EditorCardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Output" Style="{StaticResource EditorTitleStyle}" />
+                            <UniformGrid Columns="2" Rows="3">
+                                <Button Content="Save"
+                                        Style="{StaticResource PrimaryActionButtonStyle}"
+                                        Click="SaveButton_Click"
+                                        Margin="0,0,6,6" />
+                                <Button Content="Save As"
+                                        Style="{StaticResource SmallButtonStyle}"
+                                        Click="SaveAsButton_Click"
+                                        Margin="0,0,0,6" />
+                                <Button Content="Export"
+                                        Style="{StaticResource SmallButtonStyle}"
+                                        Click="ExportButton_Click"
+                                        Margin="0,0,6,6" />
+                                <Button Content="Crop Mode"
+                                        Style="{StaticResource SmallButtonStyle}"
+                                        IsEnabled="False"
+                                        ToolTip="Crop selection is not available in this version."
+                                        AutomationProperties.HelpText="Crop selection is not available in this version."
+                                        Click="CropModeButton_Click"
+                                        Margin="0,0,0,6" />
+                                <Button Content="Reset Edits"
+                                        Style="{StaticResource DangerButtonStyle}"
+                                        Click="ResetEditsButton_Click"
+                                        Grid.ColumnSpan="2" />
+                            </UniformGrid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <Border Grid.Row="2"
+                Background="{StaticResource PanelBrush}"
+                BorderBrush="{StaticResource BorderBrushDark}"
+                BorderThickness="0,1,0,0">
+            <StackPanel Orientation="Horizontal"
+                        VerticalAlignment="Center"
+                        Margin="18,0">
+                <Ellipse x:Name="EditorStatusDot"
+                         Width="8"
+                         Height="8"
+                         Fill="{StaticResource ActiveLightBrush}"
+                         Margin="0,0,8,0" />
+                <TextBlock x:Name="EditorStatusText"
+                           Text="Ready"
+                           Foreground="{StaticResource PrimaryTextBrush}"
+                           FontSize="12"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,134 @@
+<Window x:Class="H08Multispectral.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Login - Multispectral Imaging Control"
+        Width="500"
+        Height="510"
+        MinWidth="460"
+        MinHeight="480"
+        FontFamily="Segoe UI Variable Text, Segoe UI"
+        Background="{DynamicResource AppBackgroundBrush}"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        Loaded="Window_Loaded">
+    <Grid>
+        <Border Width="410"
+                Background="{DynamicResource PanelBrush}"
+                BorderBrush="{DynamicResource BorderBrushDark}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="28,22,28,26"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center">
+            <StackPanel>
+                <Grid Margin="0,0,0,14">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="38"
+                                Height="38"
+                                CornerRadius="8"
+                                Background="{DynamicResource SelectedLightBrush}"
+                                Margin="0,0,10,0">
+                            <TextBlock Text="H08"
+                                       Foreground="White"
+                                       FontSize="13"
+                                       FontWeight="Bold"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="H08 Multispectral"
+                                       Foreground="{DynamicResource PrimaryTextBrush}"
+                                       FontSize="15"
+                                       FontWeight="SemiBold" />
+                            <TextBlock Text="Sony FCB-ER8530 Station"
+                                       Foreground="{DynamicResource MutedTextBrush}"
+                                       FontSize="11" />
+                        </StackPanel>
+                    </StackPanel>
+                    <Button x:Name="LoginLanguageButton"
+                            Content="English"
+                            HorizontalAlignment="Right"
+                            Padding="10,4"
+                            MinWidth="84"
+                            Height="34"
+                            Click="LoginLanguageButton_Click" />
+                </Grid>
+
+                <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="0,0,0,16" />
+
+                <TextBlock Text="Multispectral Imaging Control"
+                           Foreground="{DynamicResource PrimaryTextBrush}"
+                           FontSize="20"
+                           FontWeight="SemiBold"
+                           TextAlignment="Center"
+                           Margin="0,0,0,4" />
+                <TextBlock Text="Login to continue"
+                           Foreground="{DynamicResource MutedTextBrush}"
+                           FontSize="13"
+                           TextAlignment="Center"
+                           Margin="0,0,0,18" />
+
+                <TextBlock Text="Username"
+                           Style="{StaticResource MutedTextStyle}"
+                           Margin="0,0,0,5" />
+                <TextBox x:Name="UsernameTextBox"
+                         Height="38"
+                         KeyDown="UsernameTextBox_KeyDown"
+                         Margin="0,0,0,12" />
+
+                <TextBlock Text="Password"
+                           Style="{StaticResource MutedTextStyle}"
+                           Margin="0,0,0,5" />
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <PasswordBox x:Name="PasswordBox"
+                                 Height="38"
+                                 PasswordChar="●"
+                                 KeyDown="PasswordBox_KeyDown" />
+                    <TextBox x:Name="VisiblePasswordTextBox"
+                             Height="38"
+                             Visibility="Collapsed"
+                             KeyDown="PasswordBox_KeyDown" />
+                    <ToggleButton x:Name="ShowPasswordToggle"
+                                  Grid.Column="1"
+                                  Content="👁"
+                                  Width="40"
+                                  Height="38"
+                                  Margin="6,0,0,0"
+                                  ToolTip="Hiện / ẩn mật khẩu"
+                                  Checked="ShowPasswordToggle_Changed"
+                                  Unchecked="ShowPasswordToggle_Changed" />
+                </Grid>
+
+                <CheckBox x:Name="RememberMeCheckBox"
+                          Content="Remember me"
+                          Foreground="{DynamicResource MutedTextBrush}"
+                          Margin="0,0,0,12" />
+
+                <Border x:Name="LoginErrorBorder"
+                        Visibility="Collapsed"
+                        Background="{DynamicResource DangerSurfaceBrush}"
+                        BorderBrush="{DynamicResource ErrorBrush}"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Padding="10,7"
+                        Margin="0,0,0,12">
+                    <TextBlock x:Name="LoginErrorText"
+                               Text=""
+                               Foreground="{DynamicResource ErrorBrush}"
+                               FontSize="12"
+                               TextWrapping="Wrap" />
+                </Border>
+
+                <Button Content="Login"
+                        Style="{StaticResource PrimaryActionButtonStyle}"
+                        Height="40"
+                        FontSize="14"
+                        Click="LoginButton_Click" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
