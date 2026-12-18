@@ -65,7 +65,7 @@ public sealed class SettingsService
     {
         return new AppSettings
         {
-            CaptureFolderPath = Path.Combine(AppContext.BaseDirectory, "CapturedImages"),
+            CaptureFolderPath = AppSettings.GetDefaultCaptureFolder(),
             IncludeTimestampInFilename = true,
             IncludeLightIdInFilename = true,
             AutoCreateDateFolder = false,
@@ -74,6 +74,9 @@ public sealed class SettingsService
             AutoConnectCameraVisca = false,
             Theme = "Light",
             UiLanguage = "vi",
+            AutoSyncIrFilter = true,
+            LightAutoOffMinutes = 5,
+            AutoLoginOperator = false,
             CameraManualPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "FCB-ER8530-ER8550_TM_D201100141.pdf")
         };
     }
@@ -82,7 +85,17 @@ public sealed class SettingsService
     {
         if (string.IsNullOrWhiteSpace(settings.CaptureFolderPath))
         {
-            settings.CaptureFolderPath = Path.Combine(AppContext.BaseDirectory, "CapturedImages");
+            settings.CaptureFolderPath = AppSettings.GetDefaultCaptureFolder();
+        }
+        else if (settings.CaptureFolderPath.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase))
+        {
+            // Migrate legacy build-directory capture path to safe Pictures\H08Multispectral when empty.
+            var hasExistingPngs = Directory.Exists(settings.CaptureFolderPath)
+                && Directory.EnumerateFiles(settings.CaptureFolderPath, "*.png", SearchOption.AllDirectories).Any();
+            if (!hasExistingPngs)
+            {
+                settings.CaptureFolderPath = AppSettings.GetDefaultCaptureFolder();
+            }
         }
 
         if (settings.LastBaudRate <= 0)

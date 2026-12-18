@@ -7,20 +7,20 @@
         MinWidth="900"
         MinHeight="620"
         FontFamily="Segoe UI Variable Text, Segoe UI"
-        Background="{StaticResource AppBackgroundBrush}"
+        Background="{DynamicResource AppBackgroundBrush}"
         WindowStartupLocation="CenterOwner"
         Loaded="Window_Loaded">
     <Window.Resources>
         <Style x:Key="EditorCardStyle" TargetType="{x:Type Border}">
-            <Setter Property="Background" Value="{StaticResource PanelBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource BorderBrushDark}" />
+            <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushDark}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="6" />
-            <Setter Property="Padding" Value="12" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="15" />
         </Style>
 
         <Style x:Key="EditorTitleStyle" TargetType="{x:Type TextBlock}">
-            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
             <Setter Property="FontSize" Value="14" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Margin" Value="0,0,0,8" />
@@ -39,8 +39,8 @@
         </Grid.RowDefinitions>
 
         <Border Grid.Row="0"
-                Background="{StaticResource PanelBrush}"
-                BorderBrush="{StaticResource BorderBrushDark}"
+                Background="{DynamicResource PanelBrush}"
+                BorderBrush="{DynamicResource BorderBrushDark}"
                 BorderThickness="0,0,0,1">
             <Grid Margin="18,0">
                 <Grid.ColumnDefinitions>
@@ -50,12 +50,12 @@
 
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="Capture Preview"
-                               Foreground="{StaticResource PrimaryTextBrush}"
+                               Foreground="{DynamicResource PrimaryTextBrush}"
                                FontSize="18"
                                FontWeight="SemiBold" />
                     <TextBlock x:Name="FileNameText"
                                Text="Image"
-                               Foreground="{StaticResource MutedTextBrush}"
+                               Foreground="{DynamicResource MutedTextBrush}"
                                FontSize="12"
                                TextTrimming="CharacterEllipsis" />
                 </StackPanel>
@@ -74,16 +74,16 @@
                 <ColumnDefinition Width="280" />
             </Grid.ColumnDefinitions>
 
-            <Border Background="#FFFFFF"
-                    BorderBrush="{StaticResource BorderBrushDark}"
+            <Border Background="{DynamicResource PanelBrush}"
+                    BorderBrush="{DynamicResource BorderBrushDark}"
                     BorderThickness="1"
-                    CornerRadius="6"
+                    CornerRadius="12"
                     Padding="8"
                     ClipToBounds="True"
                     Margin="0,0,12,0">
                 <ScrollViewer HorizontalScrollBarVisibility="Auto"
                               VerticalScrollBarVisibility="Auto"
-                              Background="#EEF2F7">
+                              Background="#0F172A">
                     <Grid MinHeight="520"
                           MinWidth="560">
                         <Image x:Name="PreviewImage"
@@ -129,7 +129,7 @@
                             </UniformGrid>
                             <TextBlock x:Name="ZoomText"
                                        Text="Zoom: 100%"
-                                       Foreground="{StaticResource MutedTextBrush}"
+                                       Foreground="{DynamicResource MutedTextBrush}"
                                        FontFamily="Cascadia Mono, Consolas"
                                        Typography.NumeralAlignment="Tabular"
                                        FontSize="12"
@@ -235,8 +235,8 @@
         </Grid>
 
         <Border Grid.Row="2"
-                Background="{StaticResource PanelBrush}"
-                BorderBrush="{StaticResource BorderBrushDark}"
+                Background="{DynamicResource PanelBrush}"
+                BorderBrush="{DynamicResource BorderBrushDark}"
                 BorderThickness="0,1,0,0">
             <StackPanel Orientation="Horizontal"
                         VerticalAlignment="Center"
@@ -244,11 +244,11 @@
                 <Ellipse x:Name="EditorStatusDot"
                          Width="8"
                          Height="8"
-                         Fill="{StaticResource ActiveLightBrush}"
+                         Fill="{DynamicResource ActiveLightBrush}"
                          Margin="0,0,8,0" />
                 <TextBlock x:Name="EditorStatusText"
                            Text="Ready"
-                           Foreground="{StaticResource PrimaryTextBrush}"
+                           Foreground="{DynamicResource PrimaryTextBrush}"
                            FontSize="12"
                            FontWeight="SemiBold"
                            VerticalAlignment="Center" />

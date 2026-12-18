@@ -3,7 +3,7 @@ namespace H08Multispectral;
 public sealed class MotorController
 {
     private readonly LightController _lightController;
-    private bool _isMotorOn;
+    private bool _requestedMotorOn;
 
     public MotorController(LightController lightController)
     {
@@ -12,25 +12,29 @@ public sealed class MotorController
 
     public bool IsConnected => _lightController.IsConnected;
 
-    public bool IsMotorOn => _isMotorOn;
+    public bool IsConfirmationPending => _lightController.MotorConfirmationPending;
+
+    public bool IsMotorOn => _lightController.HasConfirmedMotorState
+        ? _lightController.ConfirmedMotorOn
+        : _requestedMotorOn;
 
     public string LastCommand => _lightController.LastCommand;
 
     public void MotorOn()
     {
         _lightController.SendCommand("MOTOR,ON");
-        _isMotorOn = true;
+        _requestedMotorOn = true;
     }
 
     public void MotorOff()
     {
         _lightController.SendCommand("MOTOR,OFF");
-        _isMotorOn = false;
+        _requestedMotorOn = false;
     }
 
     public void ToggleMotor()
     {
-        if (_isMotorOn)
+        if (IsMotorOn)
         {
             MotorOff();
             return;

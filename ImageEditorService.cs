@@ -168,6 +168,98 @@ public sealed class ImageEditorService
         return CreateBitmap(width, height, formatted.DpiX, formatted.DpiY, pixels, stride);
     }
 
+    public static BitmapSource CreateDifferenceHeatmap(BitmapSource sourceA, BitmapSource sourceB)
+    {
+        using var matA = BitmapSourceToBgrMat(sourceA);
+        using var matBRaw = BitmapSourceToBgrMat(sourceB);
+        using var matB = new Mat();
+        if (matA.Size() != matBRaw.Size())
+        {
+            Cv2.Resize(matBRaw, matB, matA.Size(), 0, 0, InterpolationFlags.Linear);
+        }
+        else
+        {
+            matBRaw.CopyTo(matB);
+        }
+
+        using var grayA = new Mat();
+        using var grayB = new Mat();
+        using var diff = new Mat();
+        using var normDiff = new Mat();
+        using var heatmap = new Mat();
+        using var baseBgr = new Mat();
+        using var blended = new Mat();
+
+        Cv2.CvtColor(matA, grayA, ColorConversionCodes.BGR2GRAY);
+        Cv2.CvtColor(matB, grayB, ColorConversionCodes.BGR2GRAY);
+        Cv2.Absdiff(grayA, grayB, diff);
+        Cv2.Normalize(diff, normDiff, 0, 255, NormTypes.MinMax);
+        Cv2.ApplyColorMap(normDiff, heatmap, ColormapTypes.Jet);
+        Cv2.CvtColor(grayA, baseBgr, ColorConversionCodes.GRAY2BGR);
+        Cv2.AddWeighted(heatmap, 0.62, baseBgr, 0.38, 0, blended);
+
+        return BgrMatToBitmapSource(blended);
+    }
+
+    public static BitmapSource CreateFalseColorComposite(BitmapSource sourceA, BitmapSource sourceB)
+    {
+        using var matA = BitmapSourceToBgrMat(sourceA);
+        using var matBRaw = BitmapSourceToBgrMat(sourceB);
+        using var matB = new Mat();
+        if (matA.Size() != matBRaw.Size())
+        {
+            Cv2.Resize(matBRaw, matB, matA.Size(), 0, 0, InterpolationFlags.Linear);
+        }
+        else
+        {
+            matBRaw.CopyTo(matB);
+        }
+
+        using var grayA = new Mat();
+        using var grayB = new Mat();
+        using var mid = new Mat();
+        using var composite = new Mat();
+
+        Cv2.CvtColor(matA, grayA, ColorConversionCodes.BGR2GRAY);
+        Cv2.CvtColor(matB, grayB, ColorConversionCodes.BGR2GRAY);
+        Cv2.AddWeighted(grayA, 0.5, grayB, 0.5, 0, mid);
+        // BGR order: Blue = Image A, Green = (A+B)/2, Red = Image B (e.g. UV / IR anomaly pops in red/magenta).
+        Cv2.Merge(new[] { grayA, mid, grayB }, composite);
+
+        return BgrMatToBitmapSource(composite);
+    }
+
+    private static Mat BitmapSourceToBgrMat(BitmapSource source)
+    {
+        var formatted = ToBgra32(source);
+        var width = formatted.PixelWidth;
+        var height = formatted.PixelHeight;
+        var stride = width * 4;
+        var pixels = new byte[height * stride];
+        formatted.CopyPixels(pixels, stride, 0);
+
+        var handle = GCHandle.Alloc(pixels, GCHandleType.Pinned);
+        try
+        {
+            using var bgra = Mat.FromPixelData(height, width, MatType.CV_8UC4, handle.AddrOfPinnedObject(), stride);
+            var bgr = new Mat();
+            Cv2.CvtColor(bgra, bgr, ColorConversionCodes.BGRA2BGR);
+            return bgr;
+        }
+        finally
+        {
+            handle.Free();
+        }
+    }
+
+    private static BitmapSource BgrMatToBitmapSource(Mat bgr)
+    {
+        var stride = checked((int)bgr.Step());
+        var bmp = BitmapSource.Create(bgr.Width, bgr.Height, 96, 96, PixelFormats.Bgr24, null, bgr.Data, checked(stride * bgr.Height), stride);
+        bmp.Freeze();
+        return bmp;
+    }
+
     public void SaveImage(BitmapSource source, string path)
     {
         if (string.IsNullOrWhiteSpace(path))

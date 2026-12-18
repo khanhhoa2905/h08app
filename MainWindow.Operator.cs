@@ -23,6 +23,22 @@ public partial class MainWindow
             SelectTab("ImageStorage");
             controller.SynchronizeDisplayWindows();
         };
+        ReviewImages.RestoreSetupRequested += (_, meta) =>
+        {
+            var controller = _controllerWindow ?? this;
+            _ = controller.RestoreCaptureSetupAsync(meta);
+            SelectTab("Home");
+        };
+        ReviewImages.ExportReportRequested += (_, path) =>
+        {
+            var controller = _controllerWindow ?? this;
+            controller.ExportMultispectralReport(path);
+        };
+        if (AutoSyncIrCheckBox is not null)
+        {
+            AutoSyncIrCheckBox.IsChecked = _settingsService.Current.AutoSyncIrFilter;
+        }
+        UpdateRoleControls();
         QuickProfileComboBox.ItemsSource = _captureProfiles;
         if (_captureProfiles.Count > 0)
             QuickProfileComboBox.SelectedItem = _captureProfiles.FirstOrDefault(profile => profile.Name == _settingsService.Current.LastCaptureProfileName)
@@ -139,9 +155,17 @@ public partial class MainWindow
         foreach (var button in CameraToolbar.Children.OfType<Button>())
         {
             var tag = button.Tag?.ToString();
-            if (tag == "REC") { button.Visibility = Visibility.Collapsed; continue; }
-            if (tag is not ("CAP" or "AF" or "FRZ" or "REVIEW")) button.Visibility = Visibility.Collapsed;
+            if (tag is not ("CAP" or "REC" or "AF" or "FRZ" or "REVIEW")) button.Visibility = Visibility.Collapsed;
             ToolTipService.SetShowOnDisabled(button, true);
+            if (tag == "REC")
+            {
+                button.IsEnabled = hasVideo;
+                if (!controller._videoCapture.IsRecording)
+                {
+                    button.Content = UiText.Text("Quay video");
+                }
+                button.ToolTip = hasVideo ? UiText.Text("Ghi hoặc dừng ghi video phiên quét mẫu (MP4).") : UiText.Text("Chưa có hình để ghi video.");
+            }
             if (tag == "AF") button.ToolTip = controller._cameraReady ? UiText.Text("Camera tự điều chỉnh độ nét.") : UiText.Text("Đang chờ camera sẵn sàng. Kiểm tra nguồn và cáp thiết bị.");
             if (tag == "FRZ")
             {

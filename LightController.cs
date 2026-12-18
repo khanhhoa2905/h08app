@@ -11,9 +11,15 @@ public sealed class LightController : IDisposable
     private volatile bool _lightConfirmationPending;
     private volatile bool _hasConfirmedLightState;
     private string? _confirmedLightId;
+    private volatile bool _motorConfirmationPending;
+    private volatile bool _hasConfirmedMotorState;
+    private volatile bool _confirmedMotorOn;
     public bool LightConfirmationPending => _lightConfirmationPending;
     public string? ConfirmedLightId => Volatile.Read(ref _confirmedLightId);
     public bool HasConfirmedLightState => _hasConfirmedLightState;
+    public bool MotorConfirmationPending => _motorConfirmationPending;
+    public bool HasConfirmedMotorState => _hasConfirmedMotorState;
+    public bool ConfirmedMotorOn => _confirmedMotorOn;
 
     public bool IsConnected => _serialPort?.IsOpen == true;
 
@@ -54,6 +60,9 @@ public sealed class LightController : IDisposable
         _lightConfirmationPending = false;
         _hasConfirmedLightState = false;
         _confirmedLightId = null;
+        _motorConfirmationPending = false;
+        _hasConfirmedMotorState = false;
+        _confirmedMotorOn = false;
     }
 
     public void Disconnect()
@@ -80,6 +89,9 @@ public sealed class LightController : IDisposable
             _hasConfirmedLightState = false;
             _lightConfirmationPending = false;
             _confirmedLightId = null;
+            _motorConfirmationPending = false;
+            _hasConfirmedMotorState = false;
+            _confirmedMotorOn = false;
         }
     }
 
@@ -97,11 +109,14 @@ public sealed class LightController : IDisposable
 
         LastCommand = command;
         if (command.StartsWith("LED,", StringComparison.Ordinal)) _lightConfirmationPending = true;
+        else if (command.StartsWith("MOTOR,", StringComparison.Ordinal)) _motorConfirmationPending = true;
         try { _serialPort!.WriteLine(command); }
         catch
         {
             if (command.StartsWith("LED,", StringComparison.Ordinal))
             { _lightConfirmationPending = false; _hasConfirmedLightState = false; }
+            else if (command.StartsWith("MOTOR,", StringComparison.Ordinal))
+            { _motorConfirmationPending = false; _hasConfirmedMotorState = false; }
             throw;
         }
         TrafficObserved?.Invoke(this, new CommunicationTrafficEventArgs("Controller", "TX", command, command));
@@ -154,6 +169,23 @@ public sealed class LightController : IDisposable
         Disconnect();
     }
 
+    public async Task<bool> WaitForLightConfirmationAsync(string expectedLightId, int timeoutMs = 900, CancellationToken cancellationToken = default)
+    {
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        while (sw.ElapsedMilliseconds < timeoutMs)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!_lightConfirmationPending &&
+                _hasConfirmedLightState &&
+                string.Equals(ConfirmedLightId, expectedLightId, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+            await Task.Delay(25, cancellationToken);
+        }
+        return false;
+    }
+
     internal void ObserveLightResponse(string response)
     {
         var parts = response.Split(',');
@@ -163,6 +195,15 @@ public sealed class LightController : IDisposable
             else if (parts[3] == "OFF" && (parts[2] == "ALL" || ConfirmedLightId == parts[2]))
             { Volatile.Write(ref _confirmedLightId, null); _hasConfirmedLightState = true; }
             if (LastCommand == $"LED,{parts[2]},{parts[3]}") _lightConfirmationPending = false;
+        }
+        else if (parts.Length == 3 && parts[0] == "OK" && parts[1] == "MOTOR")
+        {
+            _confirmedMotorOn = string.Equals(parts[2], "ON", StringComparison.OrdinalIgnoreCase);
+            _hasConfirmedMotorState = true;
+            if (string.Equals(LastCommand, $"MOTOR,{parts[2]}", StringComparison.OrdinalIgnoreCase))
+            {
+                _motorConfirmationPending = false;
+            }
         }
         else if (response is "OK:ON" or "OK:OFF" or "OK:ALL_OFF")
         {

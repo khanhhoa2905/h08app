@@ -11,6 +11,7 @@ public partial class LoginWindow : Window
     {
         InitializeComponent();
         _settingsService = settingsService;
+        AuthService.EnsureDefaultAccounts(_settingsService.Current);
         ApplyLoginLanguage();
     }
 
@@ -18,9 +19,16 @@ public partial class LoginWindow : Window
     {
         UiText.Language = _settingsService.Current.UiLanguage;
         UiText.LocalizeTree(this);
+        var en = UiText.Language == "en";
         Title = UiText.Text("Login") + " - Multispectral Imaging Control";
-        LoginLanguageButton.Content = UiText.Language == "en" ? "Tiếng Việt" : "English";
-        ShowPasswordToggle.ToolTip = UiText.Text("Hiện / ẩn mật khẩu");
+        LoginLanguageButton.Content = en ? "Tiếng Việt" : "English";
+        ShowPasswordToggle.ToolTip = en ? "Show / hide password" : "Hiện / ẩn mật khẩu";
+        AutoLoginOperatorCheckBox.Content = en
+            ? "Open Operator mode directly on next startup"
+            : "Mở thẳng chế độ Vận hành ở lần bật máy sau";
+        QuickOperatorButton.Content = en
+            ? "⚡ Quick Enter Operator Station"
+            : "⚡ Vào nhanh trạm Vận hành (Operator)";
     }
 
     private void LoginLanguageButton_Click(object sender, RoutedEventArgs e)
@@ -34,6 +42,7 @@ public partial class LoginWindow : Window
     {
         UsernameTextBox.Text = _settingsService.Current.LastUsername;
         RememberMeCheckBox.IsChecked = !string.IsNullOrWhiteSpace(_settingsService.Current.LastUsername);
+        AutoLoginOperatorCheckBox.IsChecked = _settingsService.Current.AutoLoginOperator;
 
         if (string.IsNullOrWhiteSpace(UsernameTextBox.Text))
         {
@@ -47,6 +56,13 @@ public partial class LoginWindow : Window
     private void LoginButton_Click(object sender, RoutedEventArgs e)
     {
         TryLogin();
+    }
+
+    private void QuickOperatorButton_Click(object sender, RoutedEventArgs e)
+    {
+        _settingsService.Current.AutoLoginOperator = AutoLoginOperatorCheckBox.IsChecked == true;
+        _settingsService.Save();
+        OpenMainWindow("operator");
     }
 
     private void UsernameTextBox_KeyDown(object sender, KeyEventArgs e)
@@ -90,7 +106,8 @@ public partial class LoginWindow : Window
         var username = UsernameTextBox.Text.Trim();
         var password = ShowPasswordToggle.IsChecked == true ? VisiblePasswordTextBox.Text : PasswordBox.Password;
 
-        if (username != "admin" || password != "admin123")
+        var account = AuthService.Authenticate(_settingsService.Current, username, password);
+        if (account is null)
         {
             LoginErrorText.Text = UiText.Text("Invalid username or password.");
             LoginErrorBorder.Visibility = Visibility.Visible;
@@ -102,9 +119,15 @@ public partial class LoginWindow : Window
         }
 
         LoginErrorBorder.Visibility = Visibility.Collapsed;
-        _settingsService.Current.LastUsername = RememberMeCheckBox.IsChecked == true ? username : string.Empty;
+        _settingsService.Current.LastUsername = RememberMeCheckBox.IsChecked == true ? account.Username : string.Empty;
+        _settingsService.Current.AutoLoginOperator = AutoLoginOperatorCheckBox.IsChecked == true;
         _settingsService.Save();
 
+        OpenMainWindow(account.Username);
+    }
+
+    private void OpenMainWindow(string username)
+    {
         var mainWindow = new MainWindow(_settingsService, username);
         Application.Current.MainWindow = mainWindow;
         mainWindow.Show();

@@ -4,9 +4,16 @@ namespace H08Multispectral;
 
 public sealed class AppSettings
 {
+    public static string GetDefaultCaptureFolder()
+    {
+        var pictures = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
+        var root = string.IsNullOrWhiteSpace(pictures) ? AppContext.BaseDirectory : pictures;
+        return Path.Combine(root, "H08Multispectral");
+    }
+
     public string LastUsername { get; set; } = string.Empty;
 
-    public string CaptureFolderPath { get; set; } = Path.Combine(AppContext.BaseDirectory, "CapturedImages");
+    public string CaptureFolderPath { get; set; } = GetDefaultCaptureFolder();
 
     public bool AutoCreateDateFolder { get; set; } = false;
 
@@ -37,4 +44,20 @@ public sealed class AppSettings
     public List<CaptureProfile> CaptureProfiles { get; set; } = new();
 
     public string LastCaptureProfileName { get; set; } = string.Empty;
+
+    public bool AutoSyncIrFilter { get; set; } = true;
+
+    public int LightAutoOffMinutes { get; set; } = 5;
+
+    public bool AutoLoginOperator { get; set; } = false;
+
+    public List<StoredUserAccount> Accounts { get; set; } = new();
+}
+
+public sealed class StoredUserAccount
+{
+    public string Username { get; set; } = string.Empty;
+    public string PasswordHash { get; set; } = string.Empty;
+    public string Salt { get; set; } = string.Empty;
+    public string Role { get; set; } = "Operator";
 }

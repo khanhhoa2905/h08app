@@ -209,6 +209,11 @@ public partial class MainWindow : Window
             Close();
             return;
         }
+        if (_lightController.IsConnected)
+        {
+            try { _lightController.TurnOffAll(); } catch { }
+        }
+        StopLightSafetyTimer();
         CloseSerialPort();
         ReviewImages.Release();
         _cameraController.Dispose();
@@ -342,6 +347,7 @@ public partial class MainWindow : Window
             VideoStatusText.Text = T($"Đang nhận hình: {deviceName} • {frame.PixelWidth} × {frame.PixelHeight}",
                 $"Live: {deviceName} • {frame.PixelWidth} × {frame.PixelHeight}");
         }
+        UpdateRecordingButtonVisual();
     }
 
     private void ResetVideoUi()
@@ -437,14 +443,15 @@ public partial class MainWindow : Window
             }
 
             var groupContent = new StackPanel();
-            groupContent.Children.Add(new TextBlock
+            var groupHeader = new TextBlock
             {
                 Text = groupName,
-                Foreground = BrushFromResource("MutedTextBrush"),
-                FontSize = 10,
+                FontSize = 10.5,
                 FontWeight = FontWeights.SemiBold,
-                Margin = new Thickness(1, 0, 0, 4)
-            });
+                Margin = new Thickness(2, 0, 0, 5)
+            };
+            groupHeader.SetResourceReference(TextBlock.ForegroundProperty, "MutedTextBrush");
+            groupContent.Children.Add(groupHeader);
 
             var groupPanel = new WrapPanel
             {
@@ -473,14 +480,14 @@ public partial class MainWindow : Window
 
             var groupCard = new Border
             {
-                Background = new SolidColorBrush(Color.FromRgb(248, 250, 252)),
-                BorderBrush = new SolidColorBrush(Color.FromRgb(229, 234, 240)),
                 BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(12),
-                Padding = new Thickness(6),
+                CornerRadius = new CornerRadius(10),
+                Padding = new Thickness(7),
                 Margin = groupIndex == 0 ? new Thickness(0) : new Thickness(3),
                 Child = groupContent
             };
+            groupCard.SetResourceReference(Border.BackgroundProperty, "PanelAltBrush");
+            groupCard.SetResourceReference(Border.BorderBrushProperty, "DividerBrush");
 
             if (groupIndex == 0)
             {
@@ -660,7 +667,12 @@ public partial class MainWindow : Window
         if (ForwardDisplayAction(nameof(ConnectButton_Click), sender, e)) return;
         if (IsSerialConnected)
         {
-            CloseSerialPort();
+            if (_lightController.IsConnected)
+        {
+            try { _lightController.TurnOffAll(); } catch { }
+        }
+        StopLightSafetyTimer();
+        CloseSerialPort();
             SetConnectionToggle(false);
             SetSerialStatus("Disconnected", BrushFromResource("ErrorBrush"));
             SetLastCommand("SERIAL DISCONNECT");
@@ -704,7 +716,12 @@ public partial class MainWindow : Window
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or ArgumentException or InvalidOperationException or System.IO.IOException)
         {
-            CloseSerialPort();
+            if (_lightController.IsConnected)
+        {
+            try { _lightController.TurnOffAll(); } catch { }
+        }
+        StopLightSafetyTimer();
+        CloseSerialPort();
             SetConnectionToggle(false);
             SetSerialStatus("Error", BrushFromResource("ErrorBrush"));
             SetStatusError($"Serial connect failed: {ex.Message}");
@@ -827,6 +844,7 @@ public partial class MainWindow : Window
 
             SetLastCommand(_lightController.LastCommand);
             SetStatusSuccess($"Switched light: {previousLight.ShortName} → {nextLight.ShortName}");
+            OnLightActivated(nextLight);
         }
         catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or TimeoutException or System.IO.IOException)
         {
@@ -862,6 +880,7 @@ public partial class MainWindow : Window
             lightToTurnOff.IsOn = false;
             activeLight = null;
             selectedLight = null;
+            StopLightSafetyTimer();
             SetLastCommand(_lightController.LastCommand);
             SetStatusSuccess($"Turned off: {lightToTurnOff.DisplayName}");
             RefreshLightUI();
@@ -900,6 +919,7 @@ public partial class MainWindow : Window
         SetLastCommand(_lightController.LastCommand);
         SetStatusSuccess($"Turned on: {activeLight.DisplayName}");
         RefreshLightUI();
+        OnLightActivated(activeLight);
     }
 
     private void AllOffLights()
@@ -956,6 +976,7 @@ public partial class MainWindow : Window
 
         activeLight = null;
         selectedLight = null;
+        StopLightSafetyTimer();
         SetLastCommand(allOffSent ? _lightController.LastCommand : allOffCommand);
         if (allOffSent)
         {
@@ -999,7 +1020,9 @@ public partial class MainWindow : Window
             if (isActive)
             {
                 chip.BorderBrush = activeBrush;
-                chip.Foreground = IsWhiteLight(light) ? primaryTextBrush : Brushes.White;
+                chip.Foreground = IsWhiteLight(light)
+                    ? new SolidColorBrush(Color.FromRgb(15, 23, 42))
+                    : Brushes.White;
             }
             else if (isSelected)
             {
@@ -1036,7 +1059,7 @@ public partial class MainWindow : Window
         }
         LightPowerToggle.IsChecked = activeLight != null;
         LightPowerToggle.Content = UiText.Text(activeLight != null ? "Tắt đèn" : "Bật đèn đã chọn");
-        LightPowerToggle.Foreground = activeLight != null ? Brushes.Black : primaryTextBrush;
+        LightPowerToggle.Foreground = activeLight != null ? Brushes.White : primaryTextBrush;
         LightHintText.Text = UiText.Text(activeLight != null
             ? "Chọn kênh khác để chuyển sáng; app tắt kênh cũ trước."
             : "Chọn kênh sáng rồi nhấn Bật đèn đã chọn.");
@@ -1133,6 +1156,12 @@ public partial class MainWindow : Window
             return;
         }
 
+        if (button.Tag?.ToString() == "REC")
+        {
+            ToggleVideoRecording();
+            return;
+        }
+
         if (_cameraCommandInProgress)
         {
             SetStatusWarning("A camera command is already in progress.");
@@ -1220,6 +1249,7 @@ public partial class MainWindow : Window
                 : IsSerialConnected ? "CHUA_XAC_NHAN" : null;
             var sampleId = SampleIdTextBox?.Text?.Trim();
             var imagePath = _imageManager.SaveImage(frame, lightId, sampleId);
+            SaveCaptureMetadata(imagePath, lightId, sampleId, frame);
             _lastCapturedImagePath = imagePath;
             _lastCaptureThumbnail = frame;
             _imageManager.AddRecentImage(imagePath);
@@ -1422,10 +1452,24 @@ public partial class MainWindow : Window
     private void RefreshMotorUI()
     {
         var onBrush = new SolidColorBrush(Color.FromRgb(239, 68, 68));
-        var offBrush = new SolidColorBrush(Color.FromRgb(37, 99, 235));
+        var offBrush = new SolidColorBrush(Color.FromRgb(2, 132, 199));
 
-        MotorStateText.Text = UiText.Text(motorIsOn ? "Đã yêu cầu bật" : "Đã tắt");
-        MotorStateText.Foreground = motorIsOn ? BrushFromResource("WarningBrush") : BrushFromResource("MutedTextBrush");
+        if (_motorController.IsConfirmationPending)
+        {
+            MotorStateText.Text = T("Đang chờ xác nhận...", "Waiting confirmation...");
+            MotorStateText.Foreground = BrushFromResource("WarningBrush");
+        }
+        else if (_lightController.HasConfirmedMotorState && motorIsOn)
+        {
+            MotorStateText.Text = T("Đang bật (đã xác nhận)", "ON (confirmed)");
+            MotorStateText.Foreground = BrushFromResource("ActiveLightBrush");
+        }
+        else
+        {
+            MotorStateText.Text = UiText.Text(motorIsOn ? "Đã yêu cầu bật" : "Đã tắt");
+            MotorStateText.Foreground = motorIsOn ? BrushFromResource("WarningBrush") : BrushFromResource("MutedTextBrush");
+        }
+
         MotorToggleButton.Content = UiText.Text(motorIsOn ? "Tắt motor kính lọc" : "Bật motor kính lọc");
         MotorToggleButton.Background = motorIsOn ? onBrush : offBrush;
         MotorToggleButton.BorderBrush = motorIsOn ? onBrush : offBrush;
@@ -2167,7 +2211,11 @@ public partial class MainWindow : Window
         }
 
         AddCommandLog(e.Device, e.Direction, e.Command, e.Payload);
-        if (e.Device == "Controller" && e.Direction == "RX") RefreshLightUI();
+        if (e.Device == "Controller" && e.Direction == "RX")
+        {
+            RefreshLightUI();
+            RefreshMotorUI();
+        }
     }
 
     private void AddCommandLog(string device, string direction, string command, string payload)

@@ -13,11 +13,320 @@ namespace H08Multispectral;
 public partial class MainWindow
 {
     private DispatcherTimer? _toastTimer;
+    private DispatcherTimer? _lightSafetyTimer;
+    private int _lightSafetyRemainingSeconds;
+    private bool _lightSafetyWarned;
     private bool _sequenceCaptureInProgress;
     private readonly Stack<BitmapSource> _inlineUndoStack = new();
     private readonly Stack<BitmapSource> _inlineRedoStack = new();
     private Point? _cropStartPoint;
     private bool _isCroppingDrag;
+
+    private static int? ParseWavelengthNm(string? lightId)
+    {
+        if (string.IsNullOrWhiteSpace(lightId)) return null;
+        var digits = new string(lightId.TakeWhile(char.IsDigit).ToArray());
+        return int.TryParse(digits, out var nm) ? nm : null;
+    }
+
+    private static bool IsInfraredChannel(LightChannel? channel)
+        => ParseWavelengthNm(channel?.Id) is >= 780;
+
+    private static bool IsUvChannel(LightChannel? channel)
+        => ParseWavelengthNm(channel?.Id) is > 0 and < 400;
+
+    private void AutoSyncIrCheckBox_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!IsLoaded) return;
+        _settingsService.Current.AutoSyncIrFilter = AutoSyncIrCheckBox.IsChecked == true;
+        SaveDeviceSettings();
+    }
+
+    private void OnLightActivated(LightChannel? channel)
+    {
+        if (channel is null) return;
+        StartLightSafetyTimer(channel);
+        _ = SyncIrFilterForLightAsync(channel);
+    }
+
+    private void StartLightSafetyTimer(LightChannel channel)
+    {
+        var baseMinutes = _settingsService.Current.LightAutoOffMinutes;
+        if (baseMinutes <= 0)
+        {
+            StopLightSafetyTimer();
+            return;
+        }
+
+        // UV LEDs (< 400 nm) get a stricter 3-minute safety ceiling.
+        var maxSeconds = IsUvChannel(channel) ? Math.Min(180, baseMinutes * 60) : baseMinutes * 60;
+        _lightSafetyRemainingSeconds = maxSeconds;
+        _lightSafetyWarned = false;
+        UpdateLightSafetyBadge(IsUvChannel(channel));
+
+        _lightSafetyTimer ??= new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        _lightSafetyTimer.Stop();
+        _lightSafetyTimer.Tick -= LightSafetyTimer_Tick;
+        _lightSafetyTimer.Tick += LightSafetyTimer_Tick;
+        _lightSafetyTimer.Start();
+    }
+
+    private void StopLightSafetyTimer()
+    {
+        _lightSafetyTimer?.Stop();
+        _lightSafetyRemainingSeconds = 0;
+        _lightSafetyWarned = false;
+        if (LightSafetyCountdownBadge is not null)
+        {
+            LightSafetyCountdownBadge.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    private void LightSafetyTimer_Tick(object? sender, EventArgs e)
+    {
+        if (activeLight is null || !IsSerialConnected)
+        {
+            StopLightSafetyTimer();
+            return;
+        }
+
+        _lightSafetyRemainingSeconds--;
+        if (_lightSafetyRemainingSeconds <= 15 && !_lightSafetyWarned && _lightSafetyRemainingSeconds > 0)
+        {
+            _lightSafetyWarned = true;
+            ShowToast(T($"⚠ Đèn {activeLight.ShortName} sẽ tự tắt bảo vệ sau {_lightSafetyRemainingSeconds} giây.",
+                $"⚠ Light {activeLight.ShortName} will auto-shutoff in {_lightSafetyRemainingSeconds}s."), isWarning: true);
+        }
+
+        if (_lightSafetyRemainingSeconds <= 0)
+        {
+            var turnedOffName = activeLight.ShortName;
+            StopLightSafetyTimer();
+            AllOffLights();
+            ShowToast(T($"🛡 Đã tự động tắt đèn ({turnedOffName}) để bảo vệ LED & mẫu vật.",
+                $"🛡 Auto-shutoff triggered ({turnedOffName}) to protect LED & sample."), isWarning: true);
+            return;
+        }
+
+        UpdateLightSafetyBadge(IsUvChannel(activeLight));
+    }
+
+    private void UpdateLightSafetyBadge(bool isUv)
+    {
+        if (LightSafetyCountdownBadge is null || LightSafetyCountdownText is null) return;
+        var span = TimeSpan.FromSeconds(Math.Max(0, _lightSafetyRemainingSeconds));
+        var tag = isUv ? "UV " : string.Empty;
+        LightSafetyCountdownText.Text = T($"🛡 Tự tắt bảo vệ {tag}sau {span:mm\\:ss}", $"🛡 {tag}Safety auto-off in {span:mm\\:ss}");
+        LightSafetyCountdownText.Foreground = _lightSafetyRemainingSeconds <= 20
+            ? BrushFromResource("WarningBrush")
+            : BrushFromResource("MutedTextBrush");
+        LightSafetyCountdownBadge.Visibility = Visibility.Visible;
+    }
+
+    private async Task SyncIrFilterForLightAsync(LightChannel channel)
+    {
+        if (!_settingsService.Current.AutoSyncIrFilter || !_cameraReady || _cameraCommandInProgress)
+        {
+            return;
+        }
+
+        var desiredIcr = IsInfraredChannel(channel);
+        if (_cameraIcrEnabled == desiredIcr)
+        {
+            return;
+        }
+
+        try
+        {
+            SetCameraCommandBusy(true);
+            var result = await _cameraController.SetICRAsync(desiredIcr);
+            _cameraIcrEnabled = desiredIcr;
+            ApplyCameraResult(result);
+            ShowToast(desiredIcr
+                ? T($"🔄 Đã tự mở kính lọc IR cho đèn {channel.ShortName}.", $"🔄 Auto-enabled IR filter for {channel.ShortName}.")
+                : T($"🔄 Đã đóng kính lọc IR cho kênh {channel.ShortName}.", $"🔄 Auto-closed IR filter for {channel.ShortName}."));
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or TimeoutException or IOException or UnauthorizedAccessException)
+        {
+            AddCommandLog("Camera", "WARN", "AUTO_ICR", ex.Message);
+        }
+        finally
+        {
+            SetCameraCommandBusy(false);
+        }
+    }
+
+    private void SaveCaptureMetadata(string imagePath, string? lightId, string? sampleId, BitmapSource frame)
+    {
+        var channel = _lightChannels.FirstOrDefault(c => string.Equals(c.Id, lightId, StringComparison.OrdinalIgnoreCase));
+        var meta = new CaptureMetadata
+        {
+            FileName = Path.GetFileName(imagePath),
+            CapturedAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+            SampleId = sampleId ?? string.Empty,
+            Operator = _currentUser,
+            LightId = lightId ?? "NO_LIGHT",
+            LightName = channel?.DisplayName ?? (lightId ?? "No Light"),
+            ZoomPercent = (int)Math.Round(ZoomSlider.Value),
+            IcrEnabled = _cameraIcrEnabled,
+            MotorOn = _motorController.IsMotorOn,
+            Resolution = $"{frame.PixelWidth}×{frame.PixelHeight}",
+            ProfileName = (QuickProfileComboBox.SelectedItem as CaptureProfile)?.Name ?? string.Empty
+        };
+        CaptureMetadata.SaveForImage(imagePath, meta);
+    }
+
+    private void ToggleVideoRecording()
+    {
+        try
+        {
+            if (_videoCapture.IsRecording)
+            {
+                var savedPath = _videoCapture.StopRecording();
+                UpdateRecordingButtonVisual();
+                if (!string.IsNullOrWhiteSpace(savedPath))
+                {
+                    SetStatusSuccess(T($"Đã lưu video: {Path.GetFileName(savedPath)}", $"Saved video: {Path.GetFileName(savedPath)}"));
+                    ShowToast(T($"🎥 Đã lưu video: {Path.GetFileName(savedPath)}", $"🎥 Saved video: {Path.GetFileName(savedPath)}"));
+                }
+                return;
+            }
+
+            var sampleId = SampleIdTextBox?.Text?.Trim();
+            var dir = string.IsNullOrWhiteSpace(sampleId)
+                ? _imageManager.CaptureDirectory
+                : Path.Combine(_imageManager.CaptureDirectory, new string(sampleId.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c).ToArray()));
+            var lightPart = _lightController.ConfirmedLightId ?? activeLight?.Id ?? "VIDEO";
+            var baseName = $"VID_{DateTime.Now:yyyyMMdd_HHmmss}_{lightPart}";
+            var recordingPath = _videoCapture.StartRecording(dir, baseName);
+            UpdateRecordingButtonVisual();
+            SetStatusInfo(T($"Đang ghi video: {Path.GetFileName(recordingPath)}", $"Recording video: {Path.GetFileName(recordingPath)}"));
+            ShowToast(T("🎥 Bắt đầu ghi video phiên quét mẫu...", "🎥 Video recording started..."));
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or IOException or UnauthorizedAccessException)
+        {
+            SetStatusError(ex.Message);
+            ShowToast(ex.Message, isWarning: true);
+        }
+    }
+
+    private void UpdateRecordingButtonVisual()
+    {
+        if (RecordVideoButton is null) return;
+        if (_videoCapture.IsRecording)
+        {
+            var elapsed = _videoCapture.RecordingElapsed;
+            RecordVideoButton.Content = $"● {elapsed:mm\\:ss}";
+            RecordVideoButton.Background = new SolidColorBrush(Color.FromRgb(185, 28, 28));
+            RecordVideoButton.BorderBrush = new SolidColorBrush(Color.FromRgb(248, 113, 113));
+        }
+        else
+        {
+            RecordVideoButton.Content = UiText.Text("Quay video");
+            RecordVideoButton.ClearValue(Control.BackgroundProperty);
+            RecordVideoButton.ClearValue(Control.BorderBrushProperty);
+        }
+    }
+
+    private void ExportSampleReportButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (ForwardDisplayAction(nameof(ExportSampleReportButton_Click), sender, e)) return;
+        ExportMultispectralReport(null);
+    }
+
+    internal async Task RestoreCaptureSetupAsync(CaptureMetadata meta)
+    {
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(meta.SampleId) && SampleIdTextBox is not null)
+            {
+                SampleIdTextBox.Text = meta.SampleId;
+            }
+
+            if (!string.IsNullOrWhiteSpace(meta.LightId) && meta.LightId != "NO_LIGHT")
+            {
+                var targetChannel = _lightChannels.FirstOrDefault(c => string.Equals(c.Id, meta.LightId, StringComparison.OrdinalIgnoreCase));
+                if (targetChannel is not null)
+                {
+                    selectedLight = targetChannel;
+                    if (IsSerialConnected)
+                    {
+                        _lightController.TurnOn(targetChannel.Id);
+                        if (activeLight is not null && !ReferenceEquals(activeLight, targetChannel)) activeLight.IsOn = false;
+                        targetChannel.IsOn = true;
+                        activeLight = targetChannel;
+                        StartLightSafetyTimer(targetChannel);
+                    }
+                    RefreshLightUI();
+                }
+            }
+
+            if (_cameraReady && !_cameraCommandInProgress)
+            {
+                SynchronizeZoomControls(meta.ZoomPercent);
+                await _cameraController.SetZoomPositionAsync(meta.ZoomPercent);
+                if (_cameraIcrEnabled != meta.IcrEnabled)
+                {
+                    await _cameraController.SetICRAsync(meta.IcrEnabled);
+                    _cameraIcrEnabled = meta.IcrEnabled;
+                }
+            }
+
+            ShowToast(T($"↺ Đã khôi phục thông số ({meta.LightId} • Zoom {meta.ZoomPercent}%).",
+                $"↺ Restored capture setup ({meta.LightId} • Zoom {meta.ZoomPercent}%)."));
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or TimeoutException or IOException or UnauthorizedAccessException)
+        {
+            ShowToast(ex.Message, isWarning: true);
+        }
+    }
+
+    internal void ExportMultispectralReport(string? preferredImagePath)
+    {
+        try
+        {
+            var sampleId = SampleIdTextBox?.Text?.Trim();
+            List<string> targetImages;
+
+            if (!string.IsNullOrWhiteSpace(preferredImagePath) && File.Exists(preferredImagePath))
+            {
+                var folder = Path.GetDirectoryName(preferredImagePath)!;
+                if (!string.Equals(Path.GetFullPath(folder).TrimEnd('\\'), Path.GetFullPath(_imageManager.CaptureDirectory).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
+                {
+                    targetImages = Directory.EnumerateFiles(folder, "*.png", SearchOption.TopDirectoryOnly)
+                        .OrderBy(File.GetCreationTime)
+                        .ToList();
+                    if (string.IsNullOrWhiteSpace(sampleId)) sampleId = Path.GetFileName(folder);
+                }
+                else
+                {
+                    targetImages = _recentCaptures.Select(c => c.Path).Where(File.Exists).ToList();
+                }
+            }
+            else if (!string.IsNullOrWhiteSpace(sampleId))
+            {
+                var safeSample = new string(sampleId.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c).ToArray());
+                var sampleDir = Path.Combine(_imageManager.CaptureDirectory, safeSample);
+                targetImages = Directory.Exists(sampleDir)
+                    ? Directory.EnumerateFiles(sampleDir, "*.png", SearchOption.AllDirectories).OrderBy(File.GetCreationTime).ToList()
+                    : _recentCaptures.Select(c => c.Path).Where(File.Exists).ToList();
+            }
+            else
+            {
+                targetImages = _recentCaptures.Select(c => c.Path).Where(File.Exists).ToList();
+            }
+
+            var reportPath = ReportExportService.ExportSampleReport(targetImages, sampleId, _currentUser, _settingsService.Current.UiLanguage == "en");
+            ReportExportService.OpenReportInBrowser(reportPath);
+            ShowToast(T($"📄 Đã xuất và mở phiếu báo cáo ({targetImages.Count} ảnh).", $"📄 Exported report ({targetImages.Count} images)."));
+            SetStatusSuccess(T($"Đã xuất báo cáo: {Path.GetFileName(reportPath)}", $"Exported report: {Path.GetFileName(reportPath)}"));
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+        {
+            ShowToast(ex.Message, isWarning: true);
+            SetStatusError(ex.Message);
+        }
+    }
 
     private void SwitchThemeButton_Click(object sender, RoutedEventArgs e)
     {
@@ -27,9 +336,17 @@ public partial class MainWindow
         _settingsService.Current.Theme = nextTheme;
         SaveDeviceSettings();
         UpdateThemeButtonLabel();
+        RefreshLightUI();
+        RefreshMotorUI();
+        UpdateOperatorReadiness();
+        RefreshCameraViscaStatusPanel();
         foreach (var display in _displayWindows.ToArray())
         {
             display.UpdateThemeButtonLabel();
+            display.RefreshLightUI();
+            display.RefreshMotorUI();
+            display.UpdateOperatorReadiness();
+            display.RefreshCameraViscaStatusPanel();
         }
         ShowToast(nextTheme == "Dark"
             ? T("Đã chuyển sang chế độ Tối (phòng lab).", "Switched to Dark Mode.")
@@ -43,6 +360,57 @@ public partial class MainWindow
             ? T("☀ Sáng", "☀ Light")
             : T("🌙 Tối", "🌙 Dark");
         SwitchThemeButton.ToolTip = T("Chuyển giao diện Sáng / Tối (phòng lab)", "Switch Light / Dark theme");
+        UpdateRoleControls();
+    }
+
+    private void UpdateRoleControls()
+    {
+        if (EngineerModeToggleButton is null) return;
+        var isAdmin = _settingsService.Current.Accounts.Any(a =>
+            string.Equals(a.Username, _currentUser, StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(a.Role, "Admin", StringComparison.OrdinalIgnoreCase))
+            || string.Equals(_currentUser, "admin", StringComparison.OrdinalIgnoreCase);
+
+        EngineerModeToggleButton.Visibility = isAdmin && _controllerWindow is null ? Visibility.Visible : Visibility.Collapsed;
+        EngineerModeToggleButton.IsChecked = _maintenanceMode;
+        EngineerModeToggleButton.Content = T("⚙ Kỹ thuật", "⚙ Engineer");
+        if (SwitchAccountButton is not null)
+        {
+            SwitchAccountButton.Visibility = _controllerWindow is null ? Visibility.Visible : Visibility.Collapsed;
+            SwitchAccountButton.ToolTip = T($"Đang dùng: {_currentUser} • Nhấn để đổi tài khoản", $"Signed in: {_currentUser} • Click to switch account");
+        }
+    }
+
+    private async void EngineerModeToggleButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_controllerWindow is not null) return;
+        _maintenanceMode = EngineerModeToggleButton.IsChecked == true;
+        if (_maintenanceMode)
+        {
+            _deviceRetryTimer.Stop();
+            await _deviceTask;
+        }
+        else
+        {
+            _deviceRetryTimer.Start();
+        }
+        ApplyLanguage(_settingsService.Current.UiLanguage);
+        if (!_maintenanceMode) QueueDeviceConnection();
+        UpdateRoleControls();
+        ShowToast(_maintenanceMode
+            ? T("Đã bật chế độ Kỹ thuật (COM, VISCA, Chẩn đoán).", "Engineer Mode enabled (COM, VISCA, Diagnostics).")
+            : T("Đã chuyển về chế độ Vận hành tinh gọn.", "Switched to streamlined Operator Mode."));
+    }
+
+    private void SwitchAccountButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_controllerWindow is not null) return;
+        _settingsService.Current.AutoLoginOperator = false;
+        SaveDeviceSettings();
+        var login = new LoginWindow(_settingsService);
+        Application.Current.MainWindow = login;
+        login.Show();
+        Close();
     }
 
     private void GridOverlayToggle_Changed(object sender, RoutedEventArgs e)
@@ -276,14 +644,18 @@ public partial class MainWindow
             var capturedCount = 0;
             foreach (var channel in channels)
             {
+                await SyncIrFilterForLightAsync(channel);
                 _lightController.TurnOn(channel.Id);
                 SetStatusInfo(T($"Đang chụp chuỗi: {channel.DisplayName}...", $"Sequence capturing: {channel.DisplayName}..."));
-                await Task.Delay(500);
+                // Wait for real Arduino RX confirmation (fallback timeout 800ms) + brief sensor exposure settle.
+                await _lightController.WaitForLightConfirmationAsync(channel.Id, 800);
+                await Task.Delay(160);
 
                 var frame = _videoCapture.LatestFrame;
                 if (frame is null) continue;
 
                 var path = _imageManager.SaveImage(frame, channel.Id, sampleId);
+                SaveCaptureMetadata(path, channel.Id, sampleId, frame);
                 _lastCapturedImagePath = path;
                 _lastCaptureThumbnail = frame;
                 _imageManager.AddRecentImage(path);
