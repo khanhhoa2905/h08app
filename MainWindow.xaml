@@ -253,6 +253,18 @@
                               MinWidth="166"
                               Style="{StaticResource TabButtonStyle}"
                               Click="TabButton_Click" />
+                <ToggleButton x:Name="OcrTabButton"
+                              Content="Phân tích OCR"
+                              Tag="Ocr"
+                              MinWidth="118"
+                              Style="{StaticResource TabButtonStyle}"
+                              Click="TabButton_Click" />
+                <ToggleButton x:Name="IpiTabButton"
+                              Content="Phân tích IPI"
+                              Tag="Ipi"
+                              MinWidth="112"
+                              Style="{StaticResource TabButtonStyle}"
+                              Click="TabButton_Click" />
                 <ToggleButton x:Name="GuideTabButton"
                               Content="Hướng dẫn"
                               Tag="Guide"
@@ -417,7 +429,10 @@
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                         <StackPanel><TextBlock x:Name="LiveCameraTitleText" Text="Camera trực tiếp" Style="{StaticResource SectionTitle}" Margin="0,0,0,2"/><TextBlock x:Name="LiveCameraSubtitleText" Visibility="Collapsed"/></StackPanel>
-                        <TextBlock x:Name="OperatorReadinessText" Grid.Column="1" Text="Đang chuẩn bị" Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" Margin="8,0,0,0" AutomationProperties.LiveSetting="Polite"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock x:Name="OperatorReadinessText" Text="Đang chuẩn bị" Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" Margin="8,0,8,0" AutomationProperties.LiveSetting="Polite"/>
+                            <Button x:Name="SwitchCameraButton" Content="🔄 Đổi camera" Style="{StaticResource SmallButton}" MinHeight="34" Height="34" Padding="10,2" Click="SwitchCameraButton_Click" ToolTip="Chuyển đổi qua lại giữa các camera đang kết nối (webcam / HDMI capture)" AutomationProperties.Name="Chuyển camera" />
+                        </StackPanel>
                         <Grid Grid.Row="1" Grid.ColumnSpan="2" Margin="0,8,0,0">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                             <TextBlock Text="Cấu hình" VerticalAlignment="Center" Margin="0,0,8,0"/>
@@ -954,6 +969,8 @@
         </Grid>
 
         <Grid x:Name="ReviewTabContent" Grid.Row="2" Visibility="Collapsed"><local:ImageReviewControl x:Name="ReviewImages"/></Grid>
+        <Grid x:Name="OcrTabContent" Grid.Row="2" Visibility="Collapsed"><local:OcrAnalysisControl x:Name="OcrAnalysisPanel"/></Grid>
+        <Grid x:Name="IpiTabContent" Grid.Row="2" Visibility="Collapsed"><local:IpiAnalysisControl x:Name="IpiAnalysisPanel"/></Grid>
 
         <ScrollViewer x:Name="CameraSettingsTabContent"
                       Grid.Row="2"

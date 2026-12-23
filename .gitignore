@@ -5,6 +5,7 @@ obj/
 *.user
 *.suo
 *.cache
+*_wpftmp.csproj
 
 # Local NuGet cache & temp folders
 .packages/

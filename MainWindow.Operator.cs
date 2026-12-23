@@ -23,6 +23,20 @@ public partial class MainWindow
             SelectTab("ImageStorage");
             controller.SynchronizeDisplayWindows();
         };
+        ReviewImages.OcrImageRequested += (_, path) =>
+        {
+            OcrAnalysisPanel.OpenImage(path);
+            SelectTab("Ocr");
+        };
+        ReviewImages.IpiImageRequested += (_, path) =>
+        {
+            IpiAnalysisPanel.OpenImage(path);
+            SelectTab("Ipi");
+        };
+        OcrAnalysisPanel.Configure(_settingsService, _recentCaptures);
+        OcrAnalysisPanel.StatusNotification += msg => SetStatusInfo(msg);
+        IpiAnalysisPanel.Configure(_settingsService, _recentCaptures);
+        IpiAnalysisPanel.StatusNotification += msg => SetStatusInfo(msg);
         QuickProfileComboBox.ItemsSource = _captureProfiles;
         if (_captureProfiles.Count > 0)
             QuickProfileComboBox.SelectedItem = _captureProfiles.FirstOrDefault(profile => profile.Name == _settingsService.Current.LastCaptureProfileName)
@@ -258,6 +272,8 @@ public partial class MainWindow
         HomeTabButton.Content = UiText.Text("Vận hành");
         CameraSettingsTabButton.Content = UiText.Text("Điều chỉnh");
         ImageStorageTabButton.Content = UiText.Text("Chỉnh ảnh");
+        OcrTabButton.Content = UiText.Text("Phân tích OCR");
+        IpiTabButton.Content = UiText.Text("Phân tích IPI");
         ReviewTabButton.Content = UiText.Text("Ảnh chụp");
         foreach (var element in SharedElements(this))
         {
@@ -296,6 +312,8 @@ public partial class MainWindow
         }
         UiText.LocalizeTree(this);
         ReviewImages.SetLanguage(_settingsService.Current.UiLanguage);
+        OcrAnalysisPanel.SetLanguage(_settingsService.Current.UiLanguage);
+        IpiAnalysisPanel.SetLanguage(_settingsService.Current.UiLanguage);
         SwitchLanguageButton.Content = _settingsService.Current.UiLanguage == "en" ? "Tiếng Việt" : "English";
         SwitchLanguageButton.ToolTip = _settingsService.Current.UiLanguage == "en" ? "Switch to Vietnamese" : "Chuyển sang tiếng Anh";
         var previousSync = _synchronizingSharedUi;

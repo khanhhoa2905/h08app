@@ -150,16 +150,20 @@ public partial class MainWindow
         }
         if (width < 900)
         {
-            HomeTabButton.MinWidth = 90;
-            CameraSettingsTabButton.MinWidth = 100;
-            ImageStorageTabButton.MinWidth = 116;
-            GuideTabButton.MinWidth = 86;
+            HomeTabButton.MinWidth = 76;
+            CameraSettingsTabButton.MinWidth = 86;
+            ImageStorageTabButton.MinWidth = 92;
+            OcrTabButton.MinWidth = 92;
+            IpiTabButton.MinWidth = 88;
+            GuideTabButton.MinWidth = 76;
         }
         else
         {
-            HomeTabButton.MinWidth = CameraSettingsTabButton.MinWidth = 118;
-            ImageStorageTabButton.MinWidth = 166;
-            GuideTabButton.MinWidth = 112;
+            HomeTabButton.MinWidth = CameraSettingsTabButton.MinWidth = 100;
+            ImageStorageTabButton.MinWidth = 112;
+            OcrTabButton.MinWidth = 114;
+            IpiTabButton.MinWidth = 108;
+            GuideTabButton.MinWidth = 96;
         }
     }
 
@@ -169,7 +173,7 @@ public partial class MainWindow
         {
             if (item is not DependencyObject dependency) continue;
             if (item is FrameworkElement element) yield return element;
-            if (item is ImageReviewControl) continue;
+            if (item is ImageReviewControl or OcrAnalysisControl or IpiAnalysisControl) continue;
             foreach (var descendant in SharedElements(dependency)) yield return descendant;
         }
     }
@@ -259,8 +263,8 @@ public partial class MainWindow
             }
             foreach (var (key, source) in _sharedControls)
             {
-                if (source.Name is "HomeTabButton" or "CameraSettingsTabButton" or "ImageStorageTabButton" or "GuideTabButton" or "ReviewTabButton"
-                    or "HomeTabContent" or "CameraSettingsTabContent" or "ImageStorageTabContent" or "GuideTabContent" or "ReviewTabContent" or "ReviewImages") continue;
+                if (source.Name is "HomeTabButton" or "CameraSettingsTabButton" or "ImageStorageTabButton" or "OcrTabButton" or "IpiTabButton" or "GuideTabButton" or "ReviewTabButton"
+                    or "HomeTabContent" or "CameraSettingsTabContent" or "ImageStorageTabContent" or "OcrTabContent" or "IpiTabContent" or "GuideTabContent" or "ReviewTabContent" or "ReviewImages" or "OcrAnalysisPanel" or "IpiAnalysisPanel") continue;
                 if (!display._sharedControls.TryGetValue(key, out var target)) continue;
                 if (target is TextBox { IsKeyboardFocusWithin: true } or ComboBox { IsDropDownOpen: true }) continue;
                 CopyElementState(source, target, inputsOnly: false);

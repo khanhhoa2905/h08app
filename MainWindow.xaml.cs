@@ -187,6 +187,8 @@ public partial class MainWindow : Window
     {
         if (_controllerWindow is not null)
         {
+            OcrAnalysisPanel.CancelActiveRun();
+            IpiAnalysisPanel.CancelActiveRun();
             ReviewImages.Release();
             _deviceCancellation.Dispose();
             return;
@@ -194,24 +196,39 @@ public partial class MainWindow : Window
         if (!_closeAfterVideoStop)
         {
             e.Cancel = true;
-            if (_videoTransition) return;
-            _videoTransition = true;
+            if (_isClosing) return;
             _isClosing = true;
-            _sharedUiTimer.Stop();
-            _displayChangeTimer.Stop();
-            foreach (var display in _displayWindows.ToArray()) display.Close();
-            _deviceRetryTimer.Stop();
-            _deviceCancellation.Cancel();
-            await _deviceTask;
-            _videoTimer.Stop();
-            await _videoCapture.StopAsync();
-            _closeAfterVideoStop = true;
-            Close();
+            _videoTransition = true;
+            try
+            {
+                _sharedUiTimer.Stop();
+                _displayChangeTimer.Stop();
+                _deviceRetryTimer.Stop();
+                _videoTimer.Stop();
+                OcrAnalysisPanel.CancelActiveRun();
+                IpiAnalysisPanel.CancelActiveRun();
+                foreach (var display in _displayWindows.ToArray())
+                {
+                    try { display.Close(); } catch { }
+                }
+                try { _deviceCancellation.Cancel(); } catch { }
+                try { await Task.WhenAny(_deviceTask, Task.Delay(1200)); } catch { }
+                try { await Task.WhenAny(_videoCapture.StopAsync(), Task.Delay(1200)); } catch { }
+            }
+            finally
+            {
+                _closeAfterVideoStop = true;
+                _ = Dispatcher.BeginInvoke(() =>
+                {
+                    try { Close(); } catch { }
+                    Application.Current?.Shutdown();
+                });
+            }
             return;
         }
-        CloseSerialPort();
-        ReviewImages.Release();
-        _cameraController.Dispose();
+        try { CloseSerialPort(); } catch { }
+        try { ReviewImages.Release(); } catch { }
+        try { _cameraController.Dispose(); } catch { }
     }
 
     private void RefreshVideoDevices(bool automatic = false)
@@ -245,6 +262,91 @@ public partial class MainWindow : Window
     {
         if (ForwardDisplayAction(nameof(RefreshVideoButton_Click), sender, e)) return;
         RefreshVideoDevices();
+    }
+
+    private async void SwitchCameraButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (ForwardDisplayAction(nameof(SwitchCameraButton_Click), sender, e)) return;
+        if (_videoTransition) return;
+        _videoTransition = true;
+        if (SwitchCameraButton is not null) SwitchCameraButton.IsEnabled = false;
+        ToggleVideoButton.IsEnabled = false;
+        try
+        {
+            var devices = VideoDeviceCatalog.GetDevices().ToList();
+            VideoDeviceComboBox.ItemsSource = devices;
+
+            if (devices.Count == 0)
+            {
+                var noCamMsg = T("Không tìm thấy camera nào trên máy.", "No camera devices found.");
+                VideoStatusText.Text = noCamMsg;
+                SetStatusError(noCamMsg);
+                ShowToast(noCamMsg);
+                return;
+            }
+
+            var currentId = (VideoDeviceComboBox.SelectedItem as VideoDevice)?.Id
+                ?? _settingsService.Current.VideoDeviceId;
+            var currentIndex = devices.FindIndex(d => d.Id == currentId);
+
+            VideoDevice target;
+            if (devices.Count == 1)
+            {
+                target = devices[0];
+                VideoDeviceComboBox.SelectedItem = target;
+                if (_videoTimer.IsEnabled && _videoCapture.IsRunning)
+                {
+                    var onlyOne = T($"Chỉ có 1 camera: {target.Name}", $"Only 1 camera available: {target.Name}");
+                    SetStatusInfo(onlyOne);
+                    ShowToast(onlyOne);
+                    return;
+                }
+            }
+            else if (!_videoCapture.IsRunning && currentIndex >= 0)
+            {
+                // If video is currently stopped, start the next camera (or first if none selected).
+                var nextIndex = (currentIndex + 1) % devices.Count;
+                target = devices[nextIndex];
+                VideoDeviceComboBox.SelectedItem = target;
+            }
+            else
+            {
+                var nextIndex = currentIndex >= 0 ? (currentIndex + 1) % devices.Count : 0;
+                target = devices[nextIndex];
+                VideoDeviceComboBox.SelectedItem = target;
+            }
+
+            _videoTimer.Stop();
+            await _videoCapture.StopAsync();
+            if (_isClosing) return;
+
+            await StartSelectedVideoAsync();
+            var idxDisplay = devices.FindIndex(d => d.Id == target.Id) + 1;
+            var switchedMsg = T($"Camera [{idxDisplay}/{devices.Count}]: {target.Name}", $"Camera [{idxDisplay}/{devices.Count}]: {target.Name}");
+            if (SwitchCameraButton is not null)
+            {
+                SwitchCameraButton.ToolTip = T(
+                    $"Đang dùng [{idxDisplay}/{devices.Count}]: {target.Name} — Bấm để đổi camera",
+                    $"Active [{idxDisplay}/{devices.Count}]: {target.Name} — Click to switch camera");
+            }
+            SetStatusSuccess(switchedMsg);
+            ShowToast(switchedMsg);
+        }
+        catch (Exception ex)
+        {
+            _videoTimer.Stop();
+            await _videoCapture.StopAsync();
+            ResetVideoUi();
+            VideoStatusText.Text = ex.Message;
+            SetStatusError(ex.Message);
+            ShowToast(ex.Message);
+        }
+        finally
+        {
+            _videoTransition = false;
+            if (SwitchCameraButton is not null) SwitchCameraButton.IsEnabled = true;
+            ToggleVideoButton.IsEnabled = VideoDeviceComboBox.SelectedItem is VideoDevice;
+        }
     }
 
     private async void ToggleVideoButton_Click(object sender, RoutedEventArgs e)
@@ -1446,12 +1548,16 @@ public partial class MainWindow : Window
         HomeTabButton.IsChecked = tabKey == "Home";
         CameraSettingsTabButton.IsChecked = tabKey == "CameraSettings";
         ImageStorageTabButton.IsChecked = tabKey == "ImageStorage";
+        OcrTabButton.IsChecked = tabKey == "Ocr";
+        IpiTabButton.IsChecked = tabKey == "Ipi";
         GuideTabButton.IsChecked = tabKey == "Guide";
         ReviewTabButton.IsChecked = tabKey == "Review";
 
         HomeTabContent.Visibility = tabKey == "Home" ? Visibility.Visible : Visibility.Collapsed;
         CameraSettingsTabContent.Visibility = tabKey == "CameraSettings" ? Visibility.Visible : Visibility.Collapsed;
         ImageStorageTabContent.Visibility = tabKey == "ImageStorage" ? Visibility.Visible : Visibility.Collapsed;
+        OcrTabContent.Visibility = tabKey == "Ocr" ? Visibility.Visible : Visibility.Collapsed;
+        IpiTabContent.Visibility = tabKey == "Ipi" ? Visibility.Visible : Visibility.Collapsed;
         GuideTabContent.Visibility = tabKey == "Guide" ? Visibility.Visible : Visibility.Collapsed;
         ReviewTabContent.Visibility = tabKey == "Review" ? Visibility.Visible : Visibility.Collapsed;
     }

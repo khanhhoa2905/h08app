@@ -16,7 +16,8 @@ public static class UiText
     {
         Register(new Dictionary<string, string>
         {
-            ["Operate"] = "Vận hành", ["Adjust"] = "Điều chỉnh", ["Photos"] = "Ảnh chụp", ["Edit image"] = "Chỉnh ảnh",
+            ["Operate"] = "Vận hành", ["Adjust"] = "Điều chỉnh", ["Photos"] = "Ảnh chụp", ["Edit image"] = "Chỉnh ảnh", ["OCR Analysis"] = "Phân tích OCR", ["OCR Image A"] = "Phân tích OCR ảnh A", ["IPI Analysis"] = "Phân tích IPI", ["IPI Image A"] = "Phân tích IPI ảnh A",
+            ["OCR Analysis"] = "Phân tích OCR", ["OCR image A"] = "Phân tích OCR ảnh A", ["Passed"] = "Đạt", ["Failed"] = "Không đạt",
             ["Capture"] = "Chụp ảnh", ["Autofocus"] = "Tự lấy nét", ["Hold image"] = "Giữ hình", ["Resume video"] = "Tiếp tục hình",
             ["Review"] = "Xem lại", ["Profile"] = "Cấu hình", ["Set up"] = "Thiết lập", ["Apply"] = "Áp dụng",
             ["All lights off"] = "Tắt tất cả đèn", ["Selected:"] = "Đã chọn:", ["Light on:"] = "Đang bật:",
@@ -84,7 +85,8 @@ public static class UiText
             ["Minimize window"] = "Thu nhỏ cửa sổ", ["Close application"] = "Đóng ứng dụng",
             ["Switch to Vietnamese"] = "Chuyển sang tiếng Việt", ["Switch to English"] = "Chuyển sang tiếng Anh",
             ["Select this channel. If another light is active, it is switched off first."] = "Chọn kênh sáng này. App tắt kênh đang bật trước khi chuyển.",
-            ["Decrease Zoom"] = "Giảm phóng đại", ["Increase Zoom"] = "Tăng phóng đại", ["Live camera video"] = "Hình ảnh camera trực tiếp"
+            ["Decrease Zoom"] = "Giảm phóng đại", ["Increase Zoom"] = "Tăng phóng đại", ["Live camera video"] = "Hình ảnh camera trực tiếp",
+            ["🔄 Switch camera"] = "🔄 Đổi camera", ["Switch camera"] = "Chuyển camera"
         });
     }
 

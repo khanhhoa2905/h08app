@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
+using Microsoft.Win32;
 
 namespace H08Multispectral;
 
@@ -41,7 +42,7 @@ public partial class MainWindow
                     await StartSelectedVideoAsync();
             }
 
-            var ports = _cameraController.GetAvailablePorts();
+            var ports = FilterAutoConnectPorts(_cameraController.GetAvailablePorts());
             if (_cameraController.IsConnected)
             {
                 try
@@ -171,6 +172,36 @@ public partial class MainWindow
         }
     }
 
+    private static string[] FilterAutoConnectPorts(IEnumerable<string> rawPorts)
+    {
+        var bluetoothPorts = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        try
+        {
+            using var key = Registry.LocalMachine.OpenSubKey(@"HARDWARE\DEVICEMAP\SERIALCOMM");
+            if (key is not null)
+            {
+                foreach (var valueName in key.GetValueNames())
+                {
+                    if (valueName.Contains("Bth", StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (key.GetValue(valueName) is string comName && !string.IsNullOrWhiteSpace(comName))
+                        {
+                            bluetoothPorts.Add(comName.Trim());
+                        }
+                    }
+                }
+            }
+        }
+        catch
+        {
+            // Fall back to scanning all reported ports if registry cannot be read.
+        }
+
+        return rawPorts
+            .Where(port => !bluetoothPorts.Contains(port))
+            .ToArray();
+    }
+
     private static bool IsDeviceConnectionError(Exception ex) => ex is IOException
         or UnauthorizedAccessException or InvalidOperationException or TimeoutException or ArgumentException;
 
@@ -233,7 +264,7 @@ public partial class MainWindow
             {
                 _maintenanceMode = true;
                 _deviceRetryTimer.Stop();
-                await _deviceTask;
+                await Task.WhenAny(_deviceTask, Task.Delay(300));
             }
             else
             {
@@ -249,7 +280,17 @@ public partial class MainWindow
     }
 
     private void MinimizeWindowButton_Click(object sender, RoutedEventArgs e) => (_controllerWindow ?? this).WindowState = WindowState.Minimized;
-    private void CloseWindowButton_Click(object sender, RoutedEventArgs e) => (_controllerWindow ?? this).Close();
+    private void CloseWindowButton_Click(object sender, RoutedEventArgs e)
+    {
+        var controller = _controllerWindow ?? this;
+        if (controller._isClosing)
+        {
+            controller._closeAfterVideoStop = true;
+            Application.Current?.Shutdown();
+            return;
+        }
+        controller.Close();
+    }
     private void NavigationBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         if (e.OriginalSource is not (System.Windows.Controls.Border or System.Windows.Controls.Grid)) return;

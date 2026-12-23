@@ -117,7 +117,7 @@ public partial class MainWindow
             "• A : Auto Focus\n" +
             "• G : Toggle 3×3 alignment grid\n" +
             "• + / - : Zoom in / out\n" +
-            "• Ctrl + 1..5 : Switch between tabs\n" +
+            "• Ctrl + 1..7 : Switch between tabs\n" +
             "• Ctrl + Z / Y : Undo / Redo (in image editor)\n" +
             "• F1 : Show this shortcut guide");
 
@@ -145,7 +145,9 @@ public partial class MainWindow
                 case Key.D2: SelectTab("CameraSettings"); e.Handled = true; return;
                 case Key.D3: SelectTab("Review"); e.Handled = true; return;
                 case Key.D4: SelectTab("ImageStorage"); e.Handled = true; return;
-                case Key.D5: SelectTab("Guide"); e.Handled = true; return;
+                case Key.D5: SelectTab("Ocr"); e.Handled = true; return;
+                case Key.D6: SelectTab("Ipi"); e.Handled = true; return;
+                case Key.D7: SelectTab("Guide"); e.Handled = true; return;
                 case Key.Z when ImageStorageTabContent.Visibility == Visibility.Visible:
                     InlineUndo();
                     e.Handled = true;

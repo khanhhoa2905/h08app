@@ -218,7 +218,13 @@ public sealed class ImageEditorService
     {
         var directory = Path.GetDirectoryName(sourcePath) ?? AppContext.BaseDirectory;
         var fileName = Path.GetFileNameWithoutExtension(sourcePath);
-        var exportPath = Path.Combine(directory, $"{fileName}_export_{DateTime.Now:yyyyMMdd_HHmmss}.png");
+        var stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
+        var exportPath = Path.Combine(directory, $"{fileName}_export_{stamp}.png");
+        var suffix = 1;
+        while (File.Exists(exportPath))
+        {
+            exportPath = Path.Combine(directory, $"{fileName}_export_{stamp}_{suffix++}.png");
+        }
         SaveImage(source, exportPath);
         return exportPath;
     }

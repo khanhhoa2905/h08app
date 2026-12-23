@@ -35,12 +35,16 @@ public sealed class ImageReviewControl : UserControl
     private readonly StackPanel _thumbStrip = new() { Orientation = Orientation.Horizontal };
     private readonly DispatcherTimer _refreshTimer = new() { Interval = TimeSpan.FromMilliseconds(120) };
     private readonly Button _edit;
+    private readonly Button _ocr;
+    private readonly Button _ipi;
     private double _zoom = 1;
     private bool _refreshing;
     private string? _pathA;
     private string? _pathB;
 
     public event EventHandler<string>? EditImageRequested;
+    public event EventHandler<string>? OcrImageRequested;
+    public event EventHandler<string>? IpiImageRequested;
     public bool IsComparing => _compare.IsChecked == true;
     public string? SelectedImagePath => _pathA;
     public double ZoomFactor => _zoom;
@@ -102,6 +106,10 @@ public sealed class ImageReviewControl : UserControl
         footer.Children.Add(MakeButton(UiText.Text("Vừa khung"), (_, _) => SetZoom(1)));
         _edit = MakeButton(UiText.Text("Chỉnh ảnh A"), (_, _) => { if (_pathA is not null) EditImageRequested?.Invoke(this, _pathA); });
         footer.Children.Add(_edit);
+        _ocr = MakeButton(UiText.Text("Phân tích OCR ảnh A"), (_, _) => { if (_pathA is not null) OcrImageRequested?.Invoke(this, _pathA); });
+        footer.Children.Add(_ocr);
+        _ipi = MakeButton(UiText.Text("Phân tích IPI ảnh A"), (_, _) => { if (_pathA is not null) IpiImageRequested?.Invoke(this, _pathA); });
+        footer.Children.Add(_ipi);
         footer.Children.Add(new TextBlock { Text = UiText.Text("Kéo ảnh để di chuyển • Cuộn chuột để phóng to/thu nhỏ"), Foreground = Brushes.SlateGray, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0) });
         Grid.SetRow(footer, 4);
         root.Children.Add(footer);
@@ -261,6 +269,8 @@ public sealed class ImageReviewControl : UserControl
         _paneA.Load(_pathA);
         if (IsComparing) _paneB.Load(_pathB);
         _edit.IsEnabled = _pathA is not null && _paneA.HasImage;
+        _ocr.IsEnabled = _pathA is not null && _paneA.HasImage;
+        _ipi.IsEnabled = _pathA is not null && _paneA.HasImage;
         _paneA.SetZoom(_zoom);
         _paneB.SetZoom(_zoom);
     }

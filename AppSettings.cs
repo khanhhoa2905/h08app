@@ -37,4 +37,8 @@ public sealed class AppSettings
     public List<CaptureProfile> CaptureProfiles { get; set; } = new();
 
     public string LastCaptureProfileName { get; set; } = string.Empty;
+
+    public string OcrProjectPath { get; set; } = string.Empty;
+
+    public string OcrPythonPath { get; set; } = string.Empty;
 }
